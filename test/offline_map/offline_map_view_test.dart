@@ -7,8 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockCubit extends MockCubit<OfflineMapState>
-    implements OfflineMapCubit;
+class _MockCubit extends MockCubit<OfflineMapState> implements OfflineMapCubit;
 
 void main() {
   late OfflineMapCubit cubit;
