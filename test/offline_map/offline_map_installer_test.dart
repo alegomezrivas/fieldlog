@@ -55,7 +55,12 @@ void main() {
           .map((file) => p.basename(file.path));
       expect(
         names,
-        unorderedEquals(['.complete', 'style.json', 'faro.pmtiles', '0-255.pbf']),
+        unorderedEquals([
+          '.complete',
+          'style.json',
+          'faro.pmtiles',
+          '0-255.pbf',
+        ]),
       );
     });
 
@@ -64,9 +69,7 @@ void main() {
 
       final url = style['url'] as String;
       expect(url, startsWith('pmtiles://file:///'));
-      final file = File.fromUri(
-        Uri.parse(url.replaceFirst('pmtiles://', '')),
-      );
+      final file = File.fromUri(Uri.parse(url.replaceFirst('pmtiles://', '')));
       expect(file.readAsStringSync(), 'tiles');
     });
 
