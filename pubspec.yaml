@@ -1,0 +1,44 @@
+name: fieldlog
+description: Offline-first field visit log with Bloc, sync and local maps.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+workspace:
+  - packages/field_database
+  - packages/field_repository
+  - packages/sync_engine
+
+dependencies:
+  bloc: ^9.2.3
+  equatable: ^3.0.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.4
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
+  maplibre: ^0.4.1
+  material_ui: ^1.14.0
+  path: ^1.9.1
+  path_provider: ^2.1.6
+
+dev_dependencies:
+  bloc_test: ^10.0.2
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.5
+  very_good_analysis: ^11.1.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/map/
+    - assets/map/sprites/
+    - assets/map/glyphs/NotoSans-Italic/
+    - assets/map/glyphs/NotoSans-Medium/
+    - assets/map/glyphs/NotoSans-Regular/

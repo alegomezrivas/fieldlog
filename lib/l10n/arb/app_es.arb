@@ -1,0 +1,7 @@
+{
+  "@@locale": "es",
+  "mapTitle": "Parcelas",
+  "mapLoading": "Preparando el mapa sin conexión…",
+  "mapError": "No se pudo cargar el mapa sin conexión.",
+  "retry": "Reintentar"
+}
