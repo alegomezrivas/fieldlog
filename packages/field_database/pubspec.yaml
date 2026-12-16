@@ -1,0 +1,9 @@
+name: field_database
+description: Local SQLite storage for plots, visits, photos and the outbox.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.0
+
+resolution: workspace

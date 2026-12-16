@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "mapTitle": "Plots",
+  "mapLoading": "Preparing the offline map…",
+  "mapError": "The offline map could not be loaded.",
+  "retry": "Try again"
+}
