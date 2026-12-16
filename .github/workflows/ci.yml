@@ -75,6 +75,22 @@ jobs:
 
       - run: flutter pub get --enforce-lockfile
 
+      # The NDK download is sometimes corrupted on the runners, so it is installed
+      # with retries before Gradle needs it. Version: flutter.ndkVersion.
+      - name: Install the Android NDK
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          for attempt in 1 2 3 4 5; do
+            if "$sdkmanager" --install 'ndk;28.2.13676358' > /dev/null \
+              && [ -f "$ANDROID_HOME/ndk/28.2.13676358/source.properties" ]; then
+              exit 0
+            fi
+            echo "Attempt $attempt failed"
+            rm -rf "$ANDROID_HOME/ndk/28.2.13676358" "$ANDROID_HOME/.temp"
+            sleep $((attempt * 10))
+          done
+          exit 1
+
       # Signed with a temporary debug key: only for testing on a phone.
       - run: flutter build apk --release --target-platform android-arm64
 
