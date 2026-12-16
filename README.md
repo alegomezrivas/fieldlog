@@ -34,7 +34,7 @@ flutter run
 flutter test
 ```
 
-To cut the map again, install the [pmtiles CLI](https://docs.protomaps.com/pmtiles/cli) and run `tool/extract_map.sh`.
+To cut the map again, install the [pmtiles CLI](https://docs.protomaps.com/pmtiles/cli) and run `tool/extract_map.sh`. To regenerate its style, run `npm ci && npm run build` in `tool/map_style`.
 
 ## Credits
 

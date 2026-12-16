@@ -48,6 +48,9 @@ jobs:
           jq -e '[.sources[].url, .sprite, .glyphs] | all(contains("__MAP_ROOT__"))' \
             assets/map/style.json
 
+      - name: The map style matches the v4 tile schema
+        run: jq -e 'tostring | contains("pmap:") | not' assets/map/style.json
+
   android:
     name: Android test build
     needs: verify
