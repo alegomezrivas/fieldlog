@@ -4,7 +4,7 @@ import 'package:fieldlog/offline_map/data/offline_map_installer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockInstaller extends Mock implements OfflineMapInstaller {}
+class _MockInstaller extends Mock implements OfflineMapInstaller;
 
 void main() {
   late OfflineMapInstaller installer;

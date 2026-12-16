@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class App extends StatelessWidget {
-  const App({required this.mapInstaller, super.key});
+  const new({required this.mapInstaller, super.key});
 
   final OfflineMapInstaller mapInstaller;
 

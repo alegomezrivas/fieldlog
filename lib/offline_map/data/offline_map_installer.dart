@@ -8,12 +8,11 @@ import 'package:path/path.dart' as p;
 /// MapLibre reads the tile archive, fonts and icons from absolute file paths,
 /// so the Flutter assets have to exist as regular files first.
 class OfflineMapInstaller {
-  OfflineMapInstaller({
+  new({
     required AssetBundle bundle,
-    required Future<Directory> Function() supportDirectory,
+    required this._supportDirectory,
     Future<List<String>> Function()? listAssets,
   }) : _bundle = bundle,
-       _supportDirectory = supportDirectory,
        _listAssets = listAssets ?? (() => _manifestAssets(bundle));
 
   static const _assetRoot = 'assets/map/';

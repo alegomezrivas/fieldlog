@@ -5,9 +5,7 @@ import 'package:fieldlog/offline_map/data/offline_map_installer.dart';
 part 'offline_map_state.dart';
 
 class OfflineMapCubit extends Cubit<OfflineMapState> {
-  OfflineMapCubit({required OfflineMapInstaller installer})
-    : _installer = installer,
-      super(const OfflineMapLoading());
+  new({required this._installer}) : super(const OfflineMapLoading());
 
   final OfflineMapInstaller _installer;
 

@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
 class _FakeBundle extends CachingAssetBundle {
-  _FakeBundle(this.files);
+  new(this.files);
 
   final Map<String, String> files;
   final List<String> loaded = [];

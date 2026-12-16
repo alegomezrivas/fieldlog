@@ -8,7 +8,7 @@ import 'package:maplibre/maplibre.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OfflineMapPage extends StatelessWidget {
-  const OfflineMapPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class OfflineMapPage extends StatelessWidget {
 }
 
 class OfflineMapView extends StatelessWidget {
-  const OfflineMapView({this.mapBuilder = _buildMap, super.key});
+  const new({this.mapBuilder = _buildMap, super.key});
 
   /// Replaced in widget tests, where the native map is not available.
   final Widget Function(String style) mapBuilder;
@@ -59,7 +59,7 @@ class OfflineMapView extends StatelessWidget {
 }
 
 class _FaroMap extends StatelessWidget {
-  const _FaroMap({required this.style});
+  const new({required this.style});
 
   final String style;
 
@@ -82,7 +82,7 @@ class _FaroMap extends StatelessWidget {
 }
 
 class _Message extends StatelessWidget {
-  const _Message({required this.text, required this.action});
+  const new({required this.text, required this.action});
 
   final String text;
   final Widget action;
