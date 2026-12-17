@@ -105,9 +105,8 @@ class Outbox extends Table {
 
   /// Version the change was made on, which the server uses to find conflicts.
   IntColumn get baseVersion => integer()();
-  TextColumn get state => textEnum<OutboxState>().withDefault(
-    Constant(OutboxState.pending.name),
-  )();
+  TextColumn get state =>
+      textEnum<OutboxState>().withDefault(Constant(OutboxState.pending.name))();
 
   /// Times the operation may have reached the server. It is increased before
   /// each request, so 0 guarantees that the server has never seen it.

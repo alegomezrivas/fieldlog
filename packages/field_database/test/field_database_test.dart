@@ -158,9 +158,7 @@ void main() {
       await db.into(db.syncState).insert(const SyncStateCompanion());
 
       await expectLater(
-        db
-            .into(db.syncState)
-            .insert(const SyncStateCompanion(id: Value(2))),
+        db.into(db.syncState).insert(const SyncStateCompanion(id: Value(2))),
         throwsException,
       );
     });
