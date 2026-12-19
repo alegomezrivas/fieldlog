@@ -43,6 +43,20 @@ jobs:
 
       - run: flutter test --coverage
 
+      - name: Test field_database
+        working-directory: packages/field_database
+        run: dart test
+
+      - name: Generated database code is up to date
+        working-directory: packages/field_database
+        run: |
+          dart run build_runner build
+          # Fails if a table changed without a new schema version.
+          dart run drift_dev make-migrations
+          dart format . > /dev/null
+          git add -AN .
+          git diff --exit-code -- .
+
       - name: The map style has no remote resources
         run: |
           jq -e '[.sources[].url, .sprite, .glyphs] | all(contains("__MAP_ROOT__"))' \
