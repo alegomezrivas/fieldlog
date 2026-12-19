@@ -153,3 +153,6 @@ debug-info/
 
 # FVM: commit only .fvmrc; the .fvm/ folder holds a local SDK link
 .fvm/
+
+# Node tooling used to generate the map style
+node_modules/

@@ -1,0 +1,9 @@
+name: field_repository
+description: Domain models and rules for plots and visits.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.0
+
+resolution: workspace
