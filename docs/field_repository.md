@@ -19,7 +19,9 @@ abstract interface class PlotRepository {
 }
 ```
 
-`VisitRepository` follows the same shape, with `watchVisits(String plotId)`.
+`VisitRepository` follows the same shape, with `watchVisits(String plotId)`. A visit can only be created in a plot that exists and is not deleted, and it cannot move to another plot.
+
+Both repositories apply the outbox rules through `OutboxWriter`, which is internal to the package.
 
 - `Plot` and `Visit` are domain models: no Drift class leaves this package.
 - Each model has a `syncStatus`: `synced`, `pending`, `conflict` or `failed`. It is calculated from the outbox and never stored. `sending` is shown as `pending`.

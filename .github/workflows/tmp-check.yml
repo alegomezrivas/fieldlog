@@ -1,0 +1,35 @@
+# Temporary check from Claude. Do not merge this branch.
+name: Temporary check
+
+on:
+  push:
+    branches: [tmp-claude-check-do-not-merge]
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - id: fvm
+        run: echo "flutter=$(jq -r '.flutter' .fvmrc)" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+      - run: flutter pub get && dart format .
+      - continue-on-error: true
+        working-directory: packages/field_repository
+        run: dart test --reporter expanded
+      - continue-on-error: true
+        run: flutter analyze
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'chore: format' || true
+          git push
