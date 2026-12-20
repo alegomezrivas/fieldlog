@@ -99,7 +99,10 @@ final class OutboxWriter {
     } else {
       // Never sent, or waiting for the user to resolve a conflict: the latest
       // data replaces the old one and the state stays as it is.
-      await _rewrite(last, OutboxCompanion(payload: Value(jsonEncode(payload))));
+      await _rewrite(
+        last,
+        OutboxCompanion(payload: Value(jsonEncode(payload))),
+      );
     }
   }
 
@@ -126,7 +129,10 @@ final class OutboxWriter {
         now: now,
       );
     } else if (last.state == OutboxState.failed) {
-      await _rewrite(last, _retry(payload: payload, kind: OperationKind.delete));
+      await _rewrite(
+        last,
+        _retry(payload: payload, kind: OperationKind.delete),
+      );
     } else {
       // An update that was never sent becomes the deletion.
       await _rewrite(
@@ -141,9 +147,8 @@ final class OutboxWriter {
 
   Future<void> removeOperations(EntityType type, List<String> ids) async {
     if (ids.isEmpty) return;
-    await (_database.delete(_database.outbox)..where(
-          (o) => o.entityType.equalsValue(type) & o.entityId.isIn(ids),
-        ))
+    await (_database.delete(_database.outbox)
+          ..where((o) => o.entityType.equalsValue(type) & o.entityId.isIn(ids)))
         .go();
   }
 

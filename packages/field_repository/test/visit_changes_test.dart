@@ -50,20 +50,16 @@ void main() {
         notes: notes,
       );
 
-  Future<List<OutboxEntry>> outbox() => (db.select(
-    db.outbox,
-  )..orderBy([(o) => OrderingTerm.asc(o.seq)])).get();
+  Future<List<OutboxEntry>> outbox() =>
+      (db.select(db.outbox)..orderBy([(o) => OrderingTerm.asc(o.seq)])).get();
 
-  Future<void> setOperation(
-    String opId, {
-    OutboxState? state,
-    int? attempts,
-  }) => (db.update(db.outbox)..where((o) => o.opId.equals(opId))).write(
-    OutboxCompanion(
-      state: state == null ? const Value.absent() : Value(state),
-      attempts: attempts == null ? const Value.absent() : Value(attempts),
-    ),
-  );
+  Future<void> setOperation(String opId, {OutboxState? state, int? attempts}) =>
+      (db.update(db.outbox)..where((o) => o.opId.equals(opId))).write(
+        OutboxCompanion(
+          state: state == null ? const Value.absent() : Value(state),
+          attempts: attempts == null ? const Value.absent() : Value(attempts),
+        ),
+      );
 
   Visit withNotes(Visit visit, String notes) => Visit(
     id: visit.id,

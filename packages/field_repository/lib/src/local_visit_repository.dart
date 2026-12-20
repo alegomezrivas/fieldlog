@@ -156,7 +156,9 @@ final class LocalVisitRepository implements VisitRepository {
 
       final operations = await _outbox.operationsOf(EntityType.visit, id);
       if (operations.any((o) => o.state == OutboxState.conflict)) {
-        throw StateError('Visit $id has a conflict that must be resolved first');
+        throw StateError(
+          'Visit $id has a conflict that must be resolved first',
+        );
       }
 
       if (OutboxWriter.neverReachedServer(row.version, operations)) {
