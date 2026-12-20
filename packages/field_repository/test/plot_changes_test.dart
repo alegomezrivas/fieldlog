@@ -33,21 +33,17 @@ void main() {
   Future<Plot> createPlot([String name = 'North field']) => repository
       .createPlot(name: name, crop: 'Orange', boundary: boundary, areaHa: 4.2);
 
-  Future<List<OutboxEntry>> outbox() => (db.select(
-    db.outbox,
-  )..orderBy([(o) => OrderingTerm.asc(o.seq)])).get();
+  Future<List<OutboxEntry>> outbox() =>
+      (db.select(db.outbox)..orderBy([(o) => OrderingTerm.asc(o.seq)])).get();
 
   /// Simulates the sync engine, which is not written yet.
-  Future<void> setOperation(
-    String opId, {
-    OutboxState? state,
-    int? attempts,
-  }) => (db.update(db.outbox)..where((o) => o.opId.equals(opId))).write(
-    OutboxCompanion(
-      state: state == null ? const Value.absent() : Value(state),
-      attempts: attempts == null ? const Value.absent() : Value(attempts),
-    ),
-  );
+  Future<void> setOperation(String opId, {OutboxState? state, int? attempts}) =>
+      (db.update(db.outbox)..where((o) => o.opId.equals(opId))).write(
+        OutboxCompanion(
+          state: state == null ? const Value.absent() : Value(state),
+          attempts: attempts == null ? const Value.absent() : Value(attempts),
+        ),
+      );
 
   /// Simulates a server that accepted every operation of the plot.
   Future<void> confirmOnServer(String plotId, {int version = 1}) async {
@@ -57,8 +53,9 @@ void main() {
     );
   }
 
-  Future<void> addVisit(String id, {int version = 0}) =>
-      db.into(db.visits).insert(
+  Future<void> addVisit(String id, {int version = 0}) => db
+      .into(db.visits)
+      .insert(
         VisitsCompanion.insert(
           id: id,
           plotId: 'id-1',

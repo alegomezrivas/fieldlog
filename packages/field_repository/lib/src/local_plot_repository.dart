@@ -163,7 +163,10 @@ final class LocalPlotRepository implements PlotRepository {
       } else {
         // Never sent, or waiting for the user to resolve a conflict: the
         // latest data replaces the old one and the state stays as it is.
-        await _rewrite(last, OutboxCompanion(payload: Value(jsonEncode(payload))));
+        await _rewrite(
+          last,
+          OutboxCompanion(payload: Value(jsonEncode(payload))),
+        );
       }
     });
   }
@@ -324,9 +327,8 @@ final class LocalPlotRepository implements PlotRepository {
 
   Future<void> _removeOperations(EntityType type, List<String> ids) async {
     if (ids.isEmpty) return;
-    await (_database.delete(_database.outbox)..where(
-          (o) => o.entityType.equalsValue(type) & o.entityId.isIn(ids),
-        ))
+    await (_database.delete(_database.outbox)
+          ..where((o) => o.entityType.equalsValue(type) & o.entityId.isIn(ids)))
         .go();
   }
 
