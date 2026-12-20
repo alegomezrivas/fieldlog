@@ -38,13 +38,15 @@ This table applies to the **last** operation of the record:
 | `update`, 0 attempts | Replace its payload | Turn it into `delete` |
 | 1 or more attempts, `pending` or `sending` | Add `update` | Add `delete` |
 | `conflict` | Replace its payload, keep `conflict` | Reject until it is resolved |
-| `failed` | Replace payload and `opId`, back to `pending` with 0 attempts | Add `delete`, or remove the row if it was never synced |
+| `failed` | Replace payload and `opId`, back to `pending` with 0 attempts | Turn it into `delete` with a new `opId`, or remove the row if it was never synced |
 
 A new operation takes `baseVersion` from the current `version` of the record. When a previous operation is still waiting, `sync_engine` updates that value after the previous one is accepted.
 
 ## Deleting a plot
 
-The plot and its visits get `deletedAt`. Visits that the server has never seen are removed with their operations. The server deletes the rest with the plot, so no operation is added for them.
+A record was never synced when its `version` is 0 and none of its operations may have reached the server (every one has 0 attempts, or was rejected as `failed`). Such a plot is removed with its visits, photos and operations.
+
+Otherwise the plot and its visits get `deletedAt`. Visits that the server has never seen are removed with their operations. The server deletes the rest with the plot, so no operation is added for them.
 
 ## Required tests
 
