@@ -258,9 +258,10 @@ Future<void> confirmOnServer(
   int version = 1,
 }) async {
   await (db.delete(db.outbox)..where((o) => o.entityId.equals(id))).go();
+  final target = table ?? db.plots;
   await db.customUpdate(
-    'UPDATE ${(table ?? db.plots).actualTableName} SET version = ? WHERE id = ?',
+    'UPDATE ${target.actualTableName} SET version = ? WHERE id = ?',
     variables: [Variable.withInt(version), Variable.withString(id)],
-    updates: {table ?? db.plots},
+    updates: {target},
   );
 }

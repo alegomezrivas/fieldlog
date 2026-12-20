@@ -53,7 +53,7 @@ final class LocalVisitRepository implements VisitRepository {
   }) async {
     _validate(lat: lat, lng: lng, accuracyM: accuracyM);
 
-    return _database.transaction(() async {
+    return await _database.transaction(() async {
       final plot = await (_database.select(
         _database.plots,
       )..where((p) => p.id.equals(plotId))).getSingleOrNull();
