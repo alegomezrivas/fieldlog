@@ -7,3 +7,10 @@ environment:
   sdk: ^3.13.0
 
 resolution: workspace
+dependencies:
+  drift: ^2.36.0
+  equatable: ^3.0.0
+  field_database:
+    path: ../field_database
+dev_dependencies:
+  test: ^1.32.0
