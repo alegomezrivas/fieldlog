@@ -2,3 +2,10 @@
 ///
 /// Every write stores the record and its outbox operation in one transaction.
 library;
+
+export 'package:field_database/field_database.dart' show GeoPoint;
+
+export 'src/local_plot_repository.dart';
+export 'src/models/plot.dart';
+export 'src/models/sync_status.dart';
+export 'src/plot_repository.dart';

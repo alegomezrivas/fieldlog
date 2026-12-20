@@ -47,6 +47,10 @@ jobs:
         working-directory: packages/field_database
         run: dart test
 
+      - name: Test field_repository
+        working-directory: packages/field_repository
+        run: dart test
+
       - name: Generated database code is up to date
         working-directory: packages/field_database
         run: |
