@@ -3,5 +3,113 @@
   "mapTitle": "Plots",
   "mapLoading": "Preparing the offline map…",
   "mapError": "The offline map could not be loaded.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "saveError": "The changes could not be saved.",
+  "plotsTitle": "Plots",
+  "showList": "Show as list",
+  "showMap": "Show on map",
+  "plotsEmpty": "No plots yet. Draw the first one on the map.",
+  "plotsError": "The plots could not be loaded.",
+  "plotSubtitle": "{crop} · {area} ha",
+  "@plotSubtitle": {
+    "placeholders": {
+      "crop": {"type": "String"},
+      "area": {"type": "String"}
+    }
+  },
+  "areaValue": "{area} ha",
+  "@areaValue": {
+    "placeholders": {
+      "area": {"type": "String"}
+    }
+  },
+  "newPlot": "New plot",
+  "editPlot": "Edit plot",
+  "plotNameLabel": "Name",
+  "plotCropLabel": "Crop",
+  "plotAreaLabel": "Area",
+  "plotNameRequired": "Enter a name",
+  "plotBoundaryHint": "Tap the map to add the corners of the plot",
+  "plotBoundaryRequired": "Mark at least 3 corners on the map",
+  "undoPoint": "Undo last corner",
+  "clearPoints": "Clear outline",
+  "deletePlotTitle": "Delete {name}?",
+  "@deletePlotTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "deletePlotMessage": "Its visits are deleted too.",
+  "deletePlotConflict": "Resolve the conflict of this plot before deleting it.",
+  "plotGone": "This plot no longer exists.",
+  "visitsTitle": "Visits ({count})",
+  "@visitsTitle": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "visitsEmpty": "No visits yet.",
+  "newVisit": "New visit",
+  "editVisit": "Edit visit",
+  "visitTypeLabel": "Type",
+  "visitNotesLabel": "Notes",
+  "visitDateLabel": "Date",
+  "visitTypeObservation": "Observation",
+  "visitTypeIrrigation": "Irrigation",
+  "visitTypeTreatment": "Treatment",
+  "visitTypeHarvest": "Harvest",
+  "useMyLocation": "Use my location",
+  "locating": "Finding your location…",
+  "locationAccuracy": "GPS position, ±{meters} m",
+  "@locationAccuracy": {
+    "placeholders": {
+      "meters": {"type": "int"}
+    }
+  },
+  "locationManual": "Position set on the map",
+  "locationMissing": "Tap the map or use your location to set where the visit took place.",
+  "locationDenied": "Location permission was denied. Tap the map to set the position.",
+  "locationOff": "Location is turned off. Tap the map to set the position.",
+  "locationUnavailable": "Your location could not be found. Tap the map to set the position.",
+  "outsidePlot": "This position is outside the plot. Tap the map to correct it.",
+  "deleteVisitTitle": "Delete this visit?",
+  "deleteVisitConflict": "Resolve the conflict of this visit before deleting it.",
+  "syncStatusSynced": "Up to date",
+  "syncStatusPending": "Waiting to be sent",
+  "syncStatusConflict": "In conflict",
+  "syncStatusFailed": "Rejected by the server",
+  "syncTitle": "Sync",
+  "syncSyncing": "Syncing…",
+  "syncOffline": "No connection to the server. It is retried shortly.",
+  "syncError": "The sync failed. It is retried shortly.",
+  "syncAllSent": "All changes are on the server.",
+  "syncPendingCount": "{count, plural, =1{1 change waiting to be sent} other{{count} changes waiting to be sent}}",
+  "@syncPendingCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "syncConflictCount": "{count, plural, =1{1 conflict to resolve} other{{count} conflicts to resolve}}",
+  "@syncConflictCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "syncFailedCount": "{count, plural, =1{1 change rejected by the server} other{{count} changes rejected by the server}}",
+  "@syncFailedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "syncLastSynced": "Last sync: {time}",
+  "@syncLastSynced": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "syncNever": "Not synced yet.",
+  "syncNow": "Sync now"
 }

@@ -118,6 +118,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get retry;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @saveError.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes could not be saved.'**
+  String get saveError;
+
+  /// No description provided for @plotsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plots'**
+  String get plotsTitle;
+
+  /// No description provided for @showList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as list'**
+  String get showList;
+
+  /// No description provided for @showMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on map'**
+  String get showMap;
+
+  /// No description provided for @plotsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No plots yet. Draw the first one on the map.'**
+  String get plotsEmpty;
+
+  /// No description provided for @plotsError.
+  ///
+  /// In en, this message translates to:
+  /// **'The plots could not be loaded.'**
+  String get plotsError;
+
+  /// No description provided for @plotSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{crop} · {area} ha'**
+  String plotSubtitle(String crop, String area);
+
+  /// No description provided for @areaValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{area} ha'**
+  String areaValue(String area);
+
+  /// No description provided for @newPlot.
+  ///
+  /// In en, this message translates to:
+  /// **'New plot'**
+  String get newPlot;
+
+  /// No description provided for @editPlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit plot'**
+  String get editPlot;
+
+  /// No description provided for @plotNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get plotNameLabel;
+
+  /// No description provided for @plotCropLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get plotCropLabel;
+
+  /// No description provided for @plotAreaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get plotAreaLabel;
+
+  /// No description provided for @plotNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get plotNameRequired;
+
+  /// No description provided for @plotBoundaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map to add the corners of the plot'**
+  String get plotBoundaryHint;
+
+  /// No description provided for @plotBoundaryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark at least 3 corners on the map'**
+  String get plotBoundaryRequired;
+
+  /// No description provided for @undoPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last corner'**
+  String get undoPoint;
+
+  /// No description provided for @clearPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear outline'**
+  String get clearPoints;
+
+  /// No description provided for @deletePlotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deletePlotTitle(String name);
+
+  /// No description provided for @deletePlotMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Its visits are deleted too.'**
+  String get deletePlotMessage;
+
+  /// No description provided for @deletePlotConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve the conflict of this plot before deleting it.'**
+  String get deletePlotConflict;
+
+  /// No description provided for @plotGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This plot no longer exists.'**
+  String get plotGone;
+
+  /// No description provided for @visitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits ({count})'**
+  String visitsTitle(int count);
+
+  /// No description provided for @visitsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No visits yet.'**
+  String get visitsEmpty;
+
+  /// No description provided for @newVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'New visit'**
+  String get newVisit;
+
+  /// No description provided for @editVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit visit'**
+  String get editVisit;
+
+  /// No description provided for @visitTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get visitTypeLabel;
+
+  /// No description provided for @visitNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get visitNotesLabel;
+
+  /// No description provided for @visitDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get visitDateLabel;
+
+  /// No description provided for @visitTypeObservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Observation'**
+  String get visitTypeObservation;
+
+  /// No description provided for @visitTypeIrrigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Irrigation'**
+  String get visitTypeIrrigation;
+
+  /// No description provided for @visitTypeTreatment.
+  ///
+  /// In en, this message translates to:
+  /// **'Treatment'**
+  String get visitTypeTreatment;
+
+  /// No description provided for @visitTypeHarvest.
+  ///
+  /// In en, this message translates to:
+  /// **'Harvest'**
+  String get visitTypeHarvest;
+
+  /// No description provided for @useMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get useMyLocation;
+
+  /// No description provided for @locating.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your location…'**
+  String get locating;
+
+  /// No description provided for @locationAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS position, ±{meters} m'**
+  String locationAccuracy(int meters);
+
+  /// No description provided for @locationManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Position set on the map'**
+  String get locationManual;
+
+  /// No description provided for @locationMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map or use your location to set where the visit took place.'**
+  String get locationMissing;
+
+  /// No description provided for @locationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission was denied. Tap the map to set the position.'**
+  String get locationDenied;
+
+  /// No description provided for @locationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off. Tap the map to set the position.'**
+  String get locationOff;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location could not be found. Tap the map to set the position.'**
+  String get locationUnavailable;
+
+  /// No description provided for @outsidePlot.
+  ///
+  /// In en, this message translates to:
+  /// **'This position is outside the plot. Tap the map to correct it.'**
+  String get outsidePlot;
+
+  /// No description provided for @deleteVisitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this visit?'**
+  String get deleteVisitTitle;
+
+  /// No description provided for @deleteVisitConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve the conflict of this visit before deleting it.'**
+  String get deleteVisitConflict;
+
+  /// No description provided for @syncStatusSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get syncStatusSynced;
+
+  /// No description provided for @syncStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to be sent'**
+  String get syncStatusPending;
+
+  /// No description provided for @syncStatusConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'In conflict'**
+  String get syncStatusConflict;
+
+  /// No description provided for @syncStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected by the server'**
+  String get syncStatusFailed;
+
+  /// No description provided for @syncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncTitle;
+
+  /// No description provided for @syncSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncSyncing;
+
+  /// No description provided for @syncOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to the server. It is retried shortly.'**
+  String get syncOffline;
+
+  /// No description provided for @syncError.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync failed. It is retried shortly.'**
+  String get syncError;
+
+  /// No description provided for @syncAllSent.
+  ///
+  /// In en, this message translates to:
+  /// **'All changes are on the server.'**
+  String get syncAllSent;
+
+  /// No description provided for @syncPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to be sent} other{{count} changes waiting to be sent}}'**
+  String syncPendingCount(int count);
+
+  /// No description provided for @syncConflictCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 conflict to resolve} other{{count} conflicts to resolve}}'**
+  String syncConflictCount(int count);
+
+  /// No description provided for @syncFailedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change rejected by the server} other{{count} changes rejected by the server}}'**
+  String syncFailedCount(int count);
+
+  /// No description provided for @syncLastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync: {time}'**
+  String syncLastSynced(String time);
+
+  /// No description provided for @syncNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet.'**
+  String get syncNever;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
 }
 
 class _AppLocalizationsDelegate

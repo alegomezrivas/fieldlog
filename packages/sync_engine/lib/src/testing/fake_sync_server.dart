@@ -11,6 +11,24 @@ final class FakeSyncServer implements SyncApi {
   /// [seed] makes the random failures repeatable.
   new({int seed = 0, this.pageSize = 50}) : _random = Random(seed);
 
+  /// Restores a server saved with [toJson]. The switches that cause failures
+  /// are not saved and start off.
+  factory fromJson(
+    Map<String, Object?> json, {
+    int seed = 0,
+    int pageSize = 50,
+  }) {
+    final server = FakeSyncServer(seed: seed, pageSize: pageSize);
+    for (final item in json['log']! as List<Object?>) {
+      server._store(_recordFromJson(item! as Map<String, Object?>));
+    }
+    final results = json['results']! as Map<String, Object?>;
+    for (final MapEntry(:key, :value) in results.entries) {
+      server._results[key] = _resultFromJson(value! as Map<String, Object?>);
+    }
+    return server;
+  }
+
   final int pageSize;
   final Random _random;
 
@@ -47,6 +65,16 @@ final class FakeSyncServer implements SyncApi {
   };
 
   RemoteRecord? recordOf(RecordKey key) => _records[key];
+
+  /// The change log and the answers given to each operation id, enough to
+  /// restore the server with [FakeSyncServer.fromJson].
+  Map<String, Object?> toJson() => {
+    'log': [for (final record in _log) _recordToJson(record)],
+    'results': {
+      for (final MapEntry(:key, :value) in _results.entries)
+        key: _resultToJson(value),
+    },
+  };
 
   /// Changes a record as another device would.
   void editFromOtherDevice(RecordKey key, Map<String, Object?> payload) =>
@@ -157,4 +185,38 @@ final class FakeSyncServer implements SyncApi {
     _records[record.record] = record;
     _log.add(record);
   }
+
+  static Map<String, Object?> _recordToJson(RemoteRecord record) => {
+    'type': record.record.type,
+    'id': record.record.id,
+    'version': record.version,
+    'payload': record.payload,
+  };
+
+  static RemoteRecord _recordFromJson(Map<String, Object?> json) =>
+      RemoteRecord(
+        record: RecordKey(json['type']! as String, json['id']! as String),
+        version: json['version']! as int,
+        payload: json['payload'] as Map<String, Object?>?,
+      );
+
+  static Map<String, Object?> _resultToJson(PushResult result) =>
+      switch (result) {
+        Accepted(:final version) => {'type': 'accepted', 'version': version},
+        Conflict(:final remote) => {
+          'type': 'conflict',
+          'remote': _recordToJson(remote),
+        },
+        Rejected(:final reason) => {'type': 'rejected', 'reason': reason},
+      };
+
+  static PushResult _resultFromJson(Map<String, Object?> json) =>
+      switch (json['type']) {
+        'accepted' => Accepted(json['version']! as int),
+        'conflict' => Conflict(
+          _recordFromJson(json['remote']! as Map<String, Object?>),
+        ),
+        'rejected' => Rejected(json['reason']! as String),
+        final type => throw FormatException('Unknown result type $type'),
+      };
 }
