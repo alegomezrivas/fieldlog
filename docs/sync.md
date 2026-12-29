@@ -59,3 +59,16 @@ Only one round runs at a time. A call made during a round gets the same result.
 
 CI fails if line coverage of either package drops below 90%
 (`tool/check_coverage.sh`).
+
+## In the app
+
+- `DemoSyncServer` (`lib/demo`) is the server of the demo: a `FakeSyncServer`
+  saved to a JSON file after every request, so its data survives a restart.
+  On the first launch it holds four made-up plots around Faro. It implements
+  `SyncApi`, so a real server only has to replace it in `main.dart`.
+- `SyncBloc` (`lib/sync`) runs a round when the app starts, every 30 seconds,
+  when the app comes back to the foreground, when a new local change is saved
+  and when the user pulls the list down or taps "Sync now". Rounds never
+  overlap; a request during a round starts one more when it ends.
+- `SyncActivity` (`field_repository`) counts the waiting changes for the
+  status button in the app bar.

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:sync_engine/sync_engine.dart';
 import 'package:sync_engine/testing.dart';
 import 'package:test/test.dart';
@@ -156,6 +158,57 @@ void main() {
       expect(
         const SyncReport(outcome: SyncOutcome.completed).toString(),
         contains('completed'),
+      );
+    });
+  });
+
+  group('saved as JSON', () {
+    test('keeps its records, its log and its answers', () async {
+      await server.push(
+        operation(plot, ChangeKind.create, payload: {'name': 'A'}, opId: 'a'),
+      );
+      await server.push(
+        operation(visit, ChangeKind.create, payload: {'plotId': 'p1'}),
+      );
+      await server.push(operation(plot, ChangeKind.update, opId: 'stale'));
+      server.rejectNext('invalid');
+      await server.push(operation(plot, ChangeKind.update, opId: 'bad'));
+      server.deleteFromOtherDevice(visit);
+
+      // The JSON goes through a string, as when it is stored in a file.
+      final restored = FakeSyncServer.fromJson(
+        jsonDecode(jsonEncode(server.toJson())) as Map<String, Object?>,
+      );
+
+      expect(restored.liveRecords.keys, [plot]);
+      expect(restored.recordOf(visit)!.isDeleted, isTrue);
+      final page = await restored.pull();
+      expect(page.changes, hasLength(3));
+      final replay = await restored.push(operation(plot, ChangeKind.update));
+      expect(replay, isA<Conflict>());
+      expect(
+        await restored.push(operation(plot, ChangeKind.create, opId: 'a')),
+        isA<Accepted>().having((a) => a.version, 'version', 1),
+      );
+      expect(
+        await restored.push(operation(plot, ChangeKind.update, opId: 'stale')),
+        isA<Conflict>().having((c) => c.remote.version, 'remote', 1),
+      );
+      expect(
+        await restored.push(operation(plot, ChangeKind.update, opId: 'bad')),
+        isA<Rejected>().having((r) => r.reason, 'reason', 'invalid'),
+      );
+    });
+
+    test('fails on an unknown answer', () {
+      expect(
+        () => FakeSyncServer.fromJson({
+          'log': <Object?>[],
+          'results': {
+            'x': {'type': 'teleported'},
+          },
+        }),
+        throwsFormatException,
       );
     });
   });

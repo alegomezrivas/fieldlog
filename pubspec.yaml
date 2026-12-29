@@ -14,17 +14,26 @@ workspace:
 
 dependencies:
   bloc: ^9.2.3
+  drift_flutter: ^0.3.1
   equatable: ^3.0.0
+  field_database:
+    path: packages/field_database
+  field_repository:
+    path: packages/field_repository
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.4
   flutter_localizations:
     sdk: flutter
+  geolocator: ^14.2.0
   intl: ^0.20.3
   maplibre: ^0.4.1
   material_ui: ^1.14.0
   path: ^1.9.1
   path_provider: ^2.1.6
+  sync_engine:
+    path: packages/sync_engine
+  uuid: ^4.7.0
 
 dev_dependencies:
   bloc_test: ^10.0.2

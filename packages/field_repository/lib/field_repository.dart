@@ -13,4 +13,5 @@ export 'src/models/visit.dart';
 export 'src/plot_repository.dart';
 export 'src/sync/conflict_resolver.dart';
 export 'src/sync/drift_sync_store.dart';
+export 'src/sync/sync_activity.dart';
 export 'src/visit_repository.dart';
