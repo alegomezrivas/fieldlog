@@ -8,7 +8,17 @@ part 'field_database.g.dart';
 ///
 /// It only stores data. The rules that keep a record and its outbox operation
 /// together belong to `field_repository`.
-@DriftDatabase(tables: [Plots, Visits, Photos, Outbox, Conflicts, SyncState])
+@DriftDatabase(
+  tables: [
+    Plots,
+    Visits,
+    Photos,
+    Outbox,
+    Conflicts,
+    DeferredChanges,
+    SyncState,
+  ],
+)
 class FieldDatabase extends _$FieldDatabase {
   new(super.e);
 

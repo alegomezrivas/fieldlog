@@ -2600,6 +2600,337 @@ class ConflictsCompanion extends UpdateCompanion<ConflictRow> {
   }
 }
 
+class $DeferredChangesTable extends DeferredChanges
+    with TableInfo<$DeferredChangesTable, DeferredChangeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeferredChangesTable(this.attachedDatabase, [this._alias]);
+  @override
+  late final GeneratedColumnWithTypeConverter<EntityType, String> entityType =
+      GeneratedColumn<String>(
+        'entity_type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<EntityType>($DeferredChangesTable.$converterentityType);
+  static const VerificationMeta _entityIdMeta = const VerificationMeta(
+    'entityId',
+  );
+  @override
+  late final GeneratedColumn<String> entityId = GeneratedColumn<String>(
+    'entity_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    entityType,
+    entityId,
+    version,
+    payload,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'deferred_changes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeferredChangeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('entity_id')) {
+      context.handle(
+        _entityIdMeta,
+        entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {entityType, entityId};
+  @override
+  DeferredChangeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeferredChangeRow(
+      entityType: $DeferredChangesTable.$converterentityType.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}entity_type'],
+        )!,
+      ),
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_id'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      ),
+    );
+  }
+
+  @override
+  $DeferredChangesTable createAlias(String alias) {
+    return $DeferredChangesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<EntityType, String, String> $converterentityType =
+      const EnumNameConverter<EntityType>(EntityType.values);
+}
+
+class DeferredChangeRow extends DataClass
+    implements Insertable<DeferredChangeRow> {
+  final EntityType entityType;
+  final String entityId;
+  final int version;
+
+  /// JSON of the record, or null when the server deleted it.
+  final String? payload;
+  const DeferredChangeRow({
+    required this.entityType,
+    required this.entityId,
+    required this.version,
+    this.payload,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    {
+      map['entity_type'] = Variable<String>(
+        $DeferredChangesTable.$converterentityType.toSql(entityType),
+      );
+    }
+    map['entity_id'] = Variable<String>(entityId);
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || payload != null) {
+      map['payload'] = Variable<String>(payload);
+    }
+    return map;
+  }
+
+  DeferredChangesCompanion toCompanion(bool nullToAbsent) {
+    return DeferredChangesCompanion(
+      entityType: Value(entityType),
+      entityId: Value(entityId),
+      version: Value(version),
+      payload: payload == null && nullToAbsent
+          ? const Value.absent()
+          : Value(payload),
+    );
+  }
+
+  factory DeferredChangeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeferredChangeRow(
+      entityType: $DeferredChangesTable.$converterentityType.fromJson(
+        serializer.fromJson<String>(json['entityType']),
+      ),
+      entityId: serializer.fromJson<String>(json['entityId']),
+      version: serializer.fromJson<int>(json['version']),
+      payload: serializer.fromJson<String?>(json['payload']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'entityType': serializer.toJson<String>(
+        $DeferredChangesTable.$converterentityType.toJson(entityType),
+      ),
+      'entityId': serializer.toJson<String>(entityId),
+      'version': serializer.toJson<int>(version),
+      'payload': serializer.toJson<String?>(payload),
+    };
+  }
+
+  DeferredChangeRow copyWith({
+    EntityType? entityType,
+    String? entityId,
+    int? version,
+    Value<String?> payload = const Value.absent(),
+  }) => DeferredChangeRow(
+    entityType: entityType ?? this.entityType,
+    entityId: entityId ?? this.entityId,
+    version: version ?? this.version,
+    payload: payload.present ? payload.value : this.payload,
+  );
+  DeferredChangeRow copyWithCompanion(DeferredChangesCompanion data) {
+    return DeferredChangeRow(
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      version: data.version.present ? data.version.value : this.version,
+      payload: data.payload.present ? data.payload.value : this.payload,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeferredChangeRow(')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('version: $version, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(entityType, entityId, version, payload);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeferredChangeRow &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.version == this.version &&
+          other.payload == this.payload);
+}
+
+class DeferredChangesCompanion extends UpdateCompanion<DeferredChangeRow> {
+  final Value<EntityType> entityType;
+  final Value<String> entityId;
+  final Value<int> version;
+  final Value<String?> payload;
+  final Value<int> rowid;
+  const DeferredChangesCompanion({
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.version = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DeferredChangesCompanion.insert({
+    required EntityType entityType,
+    required String entityId,
+    required int version,
+    this.payload = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : entityType = Value(entityType),
+       entityId = Value(entityId),
+       version = Value(version);
+  static Insertable<DeferredChangeRow> custom({
+    Expression<String>? entityType,
+    Expression<String>? entityId,
+    Expression<int>? version,
+    Expression<String>? payload,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (version != null) 'version': version,
+      if (payload != null) 'payload': payload,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DeferredChangesCompanion copyWith({
+    Value<EntityType>? entityType,
+    Value<String>? entityId,
+    Value<int>? version,
+    Value<String?>? payload,
+    Value<int>? rowid,
+  }) {
+    return DeferredChangesCompanion(
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      version: version ?? this.version,
+      payload: payload ?? this.payload,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(
+        $DeferredChangesTable.$converterentityType.toSql(entityType.value),
+      );
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeferredChangesCompanion(')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('version: $version, ')
+          ..write('payload: $payload, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SyncStateTable extends SyncState
     with TableInfo<$SyncStateTable, SyncStateRow> {
   @override
@@ -2864,6 +3195,9 @@ abstract class _$FieldDatabase extends GeneratedDatabase {
   late final $PhotosTable photos = $PhotosTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $ConflictsTable conflicts = $ConflictsTable(this);
+  late final $DeferredChangesTable deferredChanges = $DeferredChangesTable(
+    this,
+  );
   late final $SyncStateTable syncState = $SyncStateTable(this);
   late final Index visitsByPlot = Index(
     'visits_by_plot',
@@ -2891,6 +3225,7 @@ abstract class _$FieldDatabase extends GeneratedDatabase {
     photos,
     outbox,
     conflicts,
+    deferredChanges,
     syncState,
     visitsByPlot,
     photosByVisit,
@@ -4832,6 +5167,210 @@ typedef $$ConflictsTableProcessedTableManager =
       ConflictRow,
       PrefetchHooks Function({bool opId})
     >;
+typedef $$DeferredChangesTableCreateCompanionBuilder =
+    DeferredChangesCompanion Function({
+      required EntityType entityType,
+      required String entityId,
+      required int version,
+      Value<String?> payload,
+      Value<int> rowid,
+    });
+typedef $$DeferredChangesTableUpdateCompanionBuilder =
+    DeferredChangesCompanion Function({
+      Value<EntityType> entityType,
+      Value<String> entityId,
+      Value<int> version,
+      Value<String?> payload,
+      Value<int> rowid,
+    });
+
+class $$DeferredChangesTableFilterComposer
+    extends Composer<_$FieldDatabase, $DeferredChangesTable> {
+  $$DeferredChangesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<EntityType, EntityType, String>
+  get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DeferredChangesTableOrderingComposer
+    extends Composer<_$FieldDatabase, $DeferredChangesTable> {
+  $$DeferredChangesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DeferredChangesTableAnnotationComposer
+    extends Composer<_$FieldDatabase, $DeferredChangesTable> {
+  $$DeferredChangesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<EntityType, String> get entityType =>
+      $composableBuilder(
+        column: $table.entityType,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+}
+
+class $$DeferredChangesTableTableManager
+    extends
+        RootTableManager<
+          _$FieldDatabase,
+          $DeferredChangesTable,
+          DeferredChangeRow,
+          $$DeferredChangesTableFilterComposer,
+          $$DeferredChangesTableOrderingComposer,
+          $$DeferredChangesTableAnnotationComposer,
+          $$DeferredChangesTableCreateCompanionBuilder,
+          $$DeferredChangesTableUpdateCompanionBuilder,
+          (
+            DeferredChangeRow,
+            BaseReferences<
+              _$FieldDatabase,
+              $DeferredChangesTable,
+              DeferredChangeRow
+            >,
+          ),
+          DeferredChangeRow,
+          PrefetchHooks Function()
+        > {
+  $$DeferredChangesTableTableManager(
+    _$FieldDatabase db,
+    $DeferredChangesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeferredChangesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeferredChangesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeferredChangesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<EntityType> entityType = const Value.absent(),
+                Value<String> entityId = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String?> payload = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DeferredChangesCompanion(
+                entityType: entityType,
+                entityId: entityId,
+                version: version,
+                payload: payload,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required EntityType entityType,
+                required String entityId,
+                required int version,
+                Value<String?> payload = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DeferredChangesCompanion.insert(
+                entityType: entityType,
+                entityId: entityId,
+                version: version,
+                payload: payload,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DeferredChangesTable, DeferredChangeRow>(table),
+                  BaseReferences<
+                    _$FieldDatabase,
+                    $DeferredChangesTable,
+                    DeferredChangeRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DeferredChangesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$FieldDatabase,
+      $DeferredChangesTable,
+      DeferredChangeRow,
+      $$DeferredChangesTableFilterComposer,
+      $$DeferredChangesTableOrderingComposer,
+      $$DeferredChangesTableAnnotationComposer,
+      $$DeferredChangesTableCreateCompanionBuilder,
+      $$DeferredChangesTableUpdateCompanionBuilder,
+      (
+        DeferredChangeRow,
+        BaseReferences<
+          _$FieldDatabase,
+          $DeferredChangesTable,
+          DeferredChangeRow
+        >,
+      ),
+      DeferredChangeRow,
+      PrefetchHooks Function()
+    >;
 typedef $$SyncStateTableCreateCompanionBuilder = SyncStateCompanion Function({
   Value<int> id,
   Value<String?> cursor,
@@ -5011,6 +5550,8 @@ class $FieldDatabaseManager {
       $$OutboxTableTableManager(_db, _db.outbox);
   $$ConflictsTableTableManager get conflicts =>
       $$ConflictsTableTableManager(_db, _db.conflicts);
+  $$DeferredChangesTableTableManager get deferredChanges =>
+      $$DeferredChangesTableTableManager(_db, _db.deferredChanges);
   $$SyncStateTableTableManager get syncState =>
       $$SyncStateTableTableManager(_db, _db.syncState);
 }

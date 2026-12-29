@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:field_database/field_database.dart';
 import 'package:field_repository/src/models/sync_status.dart';
+import 'package:field_repository/src/sync/local_records.dart';
 
 /// Applies the outbox rules described in `docs/field_repository.md`.
 ///
@@ -13,6 +14,7 @@ final class OutboxWriter {
 
   final FieldDatabase _database;
   final String Function() _newId;
+  late final _records = LocalRecords(_database);
 
   /// True if the server may have applied [operation], even if its answer was
   /// lost. `attempts` grows before each request. Failed and conflicting
@@ -145,31 +147,12 @@ final class OutboxWriter {
     }
   }
 
-  Future<void> removeOperations(EntityType type, List<String> ids) async {
-    if (ids.isEmpty) return;
-    await (_database.delete(_database.outbox)
-          ..where((o) => o.entityType.equalsValue(type) & o.entityId.isIn(ids)))
-        .go();
-  }
+  Future<void> removeOperations(EntityType type, List<String> ids) =>
+      _records.removeOperations(type, ids);
 
   /// Removes a visit that the server never saw, with its photos and the
   /// operations of both.
-  Future<void> removeVisit(String visitId) async {
-    final photos = await (_database.select(
-      _database.photos,
-    )..where((p) => p.visitId.equals(visitId))).get();
-
-    await removeOperations(EntityType.photo, [
-      for (final photo in photos) photo.id,
-    ]);
-    await removeOperations(EntityType.visit, [visitId]);
-    await (_database.delete(
-      _database.photos,
-    )..where((p) => p.visitId.equals(visitId))).go();
-    await (_database.delete(
-      _database.visits,
-    )..where((v) => v.id.equals(visitId))).go();
-  }
+  Future<void> removeVisit(String visitId) => _records.removeVisit(visitId);
 
   Future<void> _add({
     required EntityType type,

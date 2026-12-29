@@ -11,4 +11,6 @@ export 'src/models/plot.dart';
 export 'src/models/sync_status.dart';
 export 'src/models/visit.dart';
 export 'src/plot_repository.dart';
+export 'src/sync/conflict_resolver.dart';
+export 'src/sync/drift_sync_store.dart';
 export 'src/visit_repository.dart';
