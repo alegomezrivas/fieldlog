@@ -131,6 +131,22 @@ class Conflicts extends Table {
 }
 
 /// Progress of the download of remote changes. It has a single row.
+/// The newest server copy of a record that changed on the server while it
+/// had local changes. It is applied once the local changes are gone, so no
+/// remote change is lost after the sync cursor has moved past it.
+@DataClassName('DeferredChangeRow')
+class DeferredChanges extends Table {
+  TextColumn get entityType => textEnum<EntityType>()();
+  TextColumn get entityId => text()();
+  IntColumn get version => integer()();
+
+  /// JSON of the record, or null when the server deleted it.
+  TextColumn get payload => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {entityType, entityId};
+}
+
 @DataClassName('SyncStateRow')
 class SyncState extends Table {
   IntColumn get id => integer().withDefault(const Constant(1))();

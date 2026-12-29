@@ -47,9 +47,18 @@ jobs:
         working-directory: packages/field_database
         run: dart test
 
+      - name: Test sync_engine
+        working-directory: packages/sync_engine
+        run: dart run coverage:test_with_coverage
+
       - name: Test field_repository
         working-directory: packages/field_repository
-        run: dart test
+        run: dart run coverage:test_with_coverage
+
+      - name: Coverage of the sync packages is at least 90%
+        run: |
+          bash tool/check_coverage.sh sync_engine 90
+          bash tool/check_coverage.sh field_repository 90
 
       - name: Generated database code is up to date
         working-directory: packages/field_database

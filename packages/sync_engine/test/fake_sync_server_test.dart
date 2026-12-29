@@ -1,0 +1,162 @@
+import 'package:sync_engine/sync_engine.dart';
+import 'package:sync_engine/testing.dart';
+import 'package:test/test.dart';
+
+void main() {
+  const plot = RecordKey('plot', 'p1');
+  const visit = RecordKey('visit', 'v1');
+
+  late FakeSyncServer server;
+  var seq = 0;
+
+  PendingOperation operation(
+    RecordKey record,
+    ChangeKind kind, {
+    int baseVersion = 0,
+    Map<String, Object?> payload = const {},
+    String? opId,
+  }) {
+    seq++;
+    return PendingOperation(
+      seq: seq,
+      opId: opId ?? 'op-$seq',
+      record: record,
+      kind: kind,
+      payload: payload,
+      baseVersion: baseVersion,
+      attempts: 1,
+      state: OperationState.sending,
+    );
+  }
+
+  setUp(() => server = FakeSyncServer());
+
+  group('FakeSyncServer', () {
+    test('applies an operation id only once', () async {
+      final create = operation(plot, ChangeKind.create);
+
+      final first = await server.push(create);
+      final again = await server.push(create);
+
+      expect(first, isA<Accepted>().having((a) => a.version, 'version', 1));
+      expect(identical(first, again), isTrue);
+      expect(server.recordOf(plot)!.version, 1);
+    });
+
+    test('answers with a conflict when the base version is old', () async {
+      await server.push(operation(plot, ChangeKind.create));
+      server.editFromOtherDevice(plot, {'name': 'Theirs'});
+
+      final result = await server.push(
+        operation(plot, ChangeKind.update, baseVersion: 1),
+      );
+
+      expect(
+        result,
+        isA<Conflict>().having((c) => c.remote.version, 'version', 2),
+      );
+    });
+
+    test('rejects an update of a record it never had', () async {
+      final result = await server.push(operation(plot, ChangeKind.update));
+
+      expect(result, isA<Rejected>());
+    });
+
+    test('accepts deleting a record that is already gone', () async {
+      final result = await server.push(operation(plot, ChangeKind.delete));
+
+      expect(result, isA<Accepted>());
+    });
+
+    test('deletes the visits together with their plot', () async {
+      await server.push(operation(plot, ChangeKind.create));
+      await server.push(
+        operation(visit, ChangeKind.create, payload: {'plotId': 'p1'}),
+      );
+
+      await server.push(operation(plot, ChangeKind.delete, baseVersion: 1));
+
+      expect(server.liveRecords, isEmpty);
+    });
+
+    test('refuses a visit whose plot does not exist', () async {
+      final result = await server.push(
+        operation(visit, ChangeKind.create, payload: {'plotId': 'p1'}),
+      );
+
+      expect(
+        result,
+        isA<Conflict>().having((c) => c.remote.isDeleted, 'deleted', isTrue),
+      );
+    });
+
+    test('applies the change before losing the answer', () async {
+      server.loseNextResponses();
+
+      await expectLater(
+        server.push(operation(plot, ChangeKind.create)),
+        throwsA(isA<SyncUnavailable>()),
+      );
+      expect(server.liveRecords, contains(plot));
+    });
+
+    test('fails every request while offline', () async {
+      server.offline = true;
+
+      await expectLater(server.pull(), throwsA(isA<SyncUnavailable>()));
+    });
+
+    test('pages the changes after a cursor', () async {
+      final paged = FakeSyncServer(pageSize: 2);
+      for (var i = 0; i < 3; i++) {
+        paged.editFromOtherDevice(RecordKey('plot', 'p$i'), {});
+      }
+
+      final first = await paged.pull();
+      final second = await paged.pull(cursor: first.cursor);
+
+      expect(first.changes, hasLength(2));
+      expect(first.hasMore, isTrue);
+      expect(second.changes, hasLength(1));
+      expect(second.hasMore, isFalse);
+    });
+
+    test('waits the configured latency', () async {
+      server.latency = const Duration(milliseconds: 20);
+      final watch = Stopwatch()..start();
+
+      await server.pull();
+
+      expect(watch.elapsed, greaterThanOrEqualTo(server.latency));
+    });
+
+    test('recreates a record that was deleted', () async {
+      await server.push(operation(plot, ChangeKind.create));
+      server.deleteFromOtherDevice(plot);
+
+      final result = await server.push(operation(plot, ChangeKind.create));
+
+      expect(result, isA<Accepted>().having((a) => a.version, 'version', 3));
+    });
+  });
+
+  group('models', () {
+    test('describe themselves for test failures', () {
+      expect(plot.toString(), 'plot/p1');
+      expect(
+        operation(plot, ChangeKind.create).toString(),
+        contains('create plot/p1'),
+      );
+      expect(
+        const RemoteRecord(record: plot, version: 2).toString(),
+        'RemoteRecord(plot/p1, v2)',
+      );
+      expect(const SyncUnavailable('down').toString(), 'SyncUnavailable: down');
+      expect(
+        const SyncReport(outcome: SyncOutcome.completed).toString(),
+        contains('completed'),
+      );
+    });
+  });
+}

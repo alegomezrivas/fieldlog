@@ -587,6 +587,68 @@
       "references": [],
       "type": "table",
       "data": {
+        "name": "deferred_changes",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "entity_type",
+            "getter_name": "entityType",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<EntityType>(EntityType.values)",
+              "dart_type_name": "EntityType"
+            }
+          },
+          {
+            "name": "entity_id",
+            "getter_name": "entityId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "version",
+            "getter_name": "version",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "payload",
+            "getter_name": "payload",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "entity_type",
+          "entity_id"
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "references": [],
+      "type": "table",
+      "data": {
         "name": "sync_state",
         "was_declared_in_moor": false,
         "columns": [
@@ -632,7 +694,7 @@
       }
     },
     {
-      "id": 6,
+      "id": 7,
       "references": [
         1
       ],
@@ -655,7 +717,7 @@
       }
     },
     {
-      "id": 7,
+      "id": 8,
       "references": [
         2
       ],
@@ -674,7 +736,7 @@
       }
     },
     {
-      "id": 8,
+      "id": 9,
       "references": [
         3
       ],
@@ -701,7 +763,7 @@
       }
     },
     {
-      "id": 9,
+      "id": 10,
       "references": [
         3
       ],
@@ -767,6 +829,15 @@
         {
           "dialect": "sqlite",
           "sql": "CREATE TABLE IF NOT EXISTS \"conflicts\" (\"op_id\" TEXT NOT NULL REFERENCES outbox (op_id) ON DELETE CASCADE, \"entity_id\" TEXT NOT NULL, \"remote_payload\" TEXT NOT NULL, \"remote_version\" INTEGER NOT NULL, \"detected_at\" TEXT NOT NULL, PRIMARY KEY (\"op_id\"));"
+        }
+      ]
+    },
+    {
+      "name": "deferred_changes",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"deferred_changes\" (\"entity_type\" TEXT NOT NULL, \"entity_id\" TEXT NOT NULL, \"version\" INTEGER NOT NULL, \"payload\" TEXT NULL, PRIMARY KEY (\"entity_type\", \"entity_id\"));"
         }
       ]
     },
