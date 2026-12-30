@@ -15,6 +15,7 @@ final class VisitFormState extends Equatable {
     this.location = LocationStatus.none,
     this.status = VisitFormStatus.editing,
     this.showErrors = false,
+    this.savedVisitId,
   });
 
   final VisitType type;
@@ -31,6 +32,9 @@ final class VisitFormState extends Equatable {
   /// Whether to show what is missing, after a first attempt to save.
   final bool showErrors;
 
+  /// The id of the visit once it is saved.
+  final String? savedVisitId;
+
   bool get positionMissing => position == null;
 
   /// [accuracyM] can be cleared by passing null explicitly.
@@ -43,6 +47,7 @@ final class VisitFormState extends Equatable {
     LocationStatus? location,
     VisitFormStatus? status,
     bool? showErrors,
+    String? savedVisitId,
   }) => VisitFormState(
     type: type ?? this.type,
     notes: notes ?? this.notes,
@@ -55,6 +60,7 @@ final class VisitFormState extends Equatable {
     // Any change brings the form back to editing after a failure.
     status: status ?? VisitFormStatus.editing,
     showErrors: showErrors ?? this.showErrors,
+    savedVisitId: savedVisitId ?? this.savedVisitId,
   );
 
   @override
@@ -67,6 +73,7 @@ final class VisitFormState extends Equatable {
     location,
     status,
     showErrors,
+    savedVisitId,
   ];
 }
 

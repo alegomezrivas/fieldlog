@@ -15,9 +15,14 @@ final class _Device {
     String newId() => '$name-${++next}';
     plots = LocalPlotRepository(database: db, clock: _clock, newId: newId);
     visits = LocalVisitRepository(database: db, clock: _clock, newId: newId);
+    photos = LocalPhotoRepository(database: db, clock: _clock, newId: newId);
     resolver = ConflictResolver(database: db, newId: newId);
     engine = SyncEngine(
-      store: DriftSyncStore(database: db, clock: _clock),
+      store: DriftSyncStore(
+        database: db,
+        clock: _clock,
+        readPhoto: (name) async => files[name],
+      ),
       api: server,
       clock: _clock,
       retryPolicy: RetryPolicy(random: Random(seed)),
@@ -28,7 +33,11 @@ final class _Device {
   final DateTime Function() _clock;
   late final LocalPlotRepository plots;
   late final LocalVisitRepository visits;
+  late final LocalPhotoRepository photos;
   late final ConflictResolver resolver;
+
+  /// The photos folder of this device.
+  final Map<String, List<int>> files = {};
   late final SyncEngine engine;
 
   /// Live records as `type/id → fields`, to compare with the server.
@@ -39,7 +48,12 @@ final class _Device {
     final visitRows = await (db.select(
       db.visits,
     )..where((v) => v.deletedAt.isNull())).get();
+    final photoRows = await (db.select(
+      db.photos,
+    )..where((p) => p.deletedAt.isNull())).get();
     return {
+      for (final p in photoRows)
+        'photo/${p.id}': {'visitId': p.visitId, 'version': p.version},
       for (final p in plotRows)
         'plot/${p.id}': {
           'name': p.name,
@@ -62,17 +76,19 @@ final class _Device {
 
 Map<String, Map<String, Object?>> _serverSnapshot(FakeSyncServer server) => {
   for (final record in server.liveRecords.values)
-    record.record.toString(): record.record.type == 'plot'
-        ? {
-            'name': record.payload!['name'],
-            'areaHa': record.payload!['areaHa'],
-            'version': record.version,
-          }
-        : {
-            'plotId': record.payload!['plotId'],
-            'notes': record.payload!['notes'],
-            'version': record.version,
-          },
+    record.record.toString(): switch (record.record.type) {
+      'plot' => {
+        'name': record.payload!['name'],
+        'areaHa': record.payload!['areaHa'],
+        'version': record.version,
+      },
+      'visit' => {
+        'plotId': record.payload!['plotId'],
+        'notes': record.payload!['notes'],
+        'version': record.version,
+      },
+      _ => {'visitId': record.payload!['visitId'], 'version': record.version},
+    },
 };
 
 void main() {
@@ -163,7 +179,25 @@ void main() {
                   ),
                 );
               }
-            } else if (roll < 0.66) {
+            } else if (roll < 0.68) {
+              final visits = await device.visits
+                  .watchVisits(pick(plots).id)
+                  .first;
+              if (visits.isEmpty) return;
+              final visit = pick(visits);
+              final photos = await device.photos.watchPhotos(visit.id).first;
+              if (photos.isNotEmpty && random.nextDouble() < 0.4) {
+                await device.photos.deletePhoto(pick(photos).id);
+              } else {
+                final name = 'image-${random.nextInt(1 << 30)}.jpg';
+                device.files[name] = [random.nextInt(256)];
+                await device.photos.addPhoto(
+                  visitId: visit.id,
+                  fileName: name,
+                  takenAt: now,
+                );
+              }
+            } else if (roll < 0.74) {
               final pending = await device.resolver.pending();
               if (pending.isEmpty) return;
               final opId = pick(pending);

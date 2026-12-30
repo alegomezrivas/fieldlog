@@ -61,6 +61,21 @@ final class PendingOperation {
   /// Record that must exist on the server first, such as the plot of a visit.
   final RecordKey? parent;
 
+  /// The same operation with another body.
+  PendingOperation withPayload(Map<String, Object?> payload) =>
+      PendingOperation(
+        seq: seq,
+        opId: opId,
+        record: record,
+        kind: kind,
+        payload: payload,
+        baseVersion: baseVersion,
+        attempts: attempts,
+        state: state,
+        nextAttemptAt: nextAttemptAt,
+        parent: parent,
+      );
+
   @override
   String toString() => 'PendingOperation($seq, ${kind.name} $record)';
 }

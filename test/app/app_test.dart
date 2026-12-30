@@ -2,6 +2,7 @@ import 'package:field_repository/field_repository.dart';
 import 'package:fieldlog/app/app.dart';
 import 'package:fieldlog/map/field_map.dart';
 import 'package:fieldlog/offline_map/data/offline_map_installer.dart';
+import 'package:fieldlog/photos/photo_images.dart';
 import 'package:fieldlog/plots/view/plots_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,7 +31,17 @@ void main() {
           mapRenderer: renderer,
           plots: plots,
           visits: MockVisitRepository(),
+          photos: MockPhotoRepository(),
+          photoFiles: tempPhotoFiles(),
+          photoSource: MockPhotoSource(),
+          photoImages: PhotoImages(
+            files: tempPhotoFiles(),
+            repository: MockPhotoRepository(),
+            download: (_) async => const [],
+          ),
           location: MockLocationService(),
+          issues: MockSyncIssueActions(),
+          demo: MockDemoControls(),
           sync: () async {
             rounds++;
             return const SyncReport(outcome: SyncOutcome.completed);

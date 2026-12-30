@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>FieldLog takes photos of the plots you visit.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>FieldLog attaches photos from your library to a visit.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>FieldLog records where each visit to a plot took place.</string>
 	<key>CFBundleLocalizations</key>

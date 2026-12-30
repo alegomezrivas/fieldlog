@@ -37,6 +37,13 @@ final class _InterruptingApi implements SyncApi {
 
   @override
   Future<ChangesPage> pull({String? cursor}) => _server.pull(cursor: cursor);
+
+  @override
+  Future<String> upload(RecordKey record, List<int> bytes) =>
+      _server.upload(record, bytes);
+
+  @override
+  Future<List<int>> download(String url) => _server.download(url);
 }
 
 void main() {

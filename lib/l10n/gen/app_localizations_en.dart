@@ -250,4 +250,176 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncNow => 'Sync now';
+
+  @override
+  String get photosTitle => 'Photos';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get takePhoto => 'Take a photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from the gallery';
+
+  @override
+  String get photoError => 'The photo could not be added or deleted.';
+
+  @override
+  String get photoOnServer =>
+      'On the server. It downloads when there is a connection.';
+
+  @override
+  String get deletePhotoTitle => 'Delete this photo?';
+
+  @override
+  String get reviewChanges => 'Review changes';
+
+  @override
+  String get issuesTitle => 'Changes to review';
+
+  @override
+  String get issuesEmpty =>
+      'Nothing to review. Every change is on the server or on its way.';
+
+  @override
+  String get issuePlot => 'Plot';
+
+  @override
+  String get issueVisit => 'Visit';
+
+  @override
+  String get issuePhoto => 'Photo';
+
+  @override
+  String get issueChangedElsewhere =>
+      'Changed on another device since you edited it.';
+
+  @override
+  String get issueDeletedElsewhere =>
+      'Deleted on another device since you edited it.';
+
+  @override
+  String issueRejected(String reason) {
+    return 'Rejected by the server: $reason';
+  }
+
+  @override
+  String get issueMine => 'Yours';
+
+  @override
+  String get issueTheirs => 'Server';
+
+  @override
+  String get issueDeleted => 'Deleted';
+
+  @override
+  String get keepMine => 'Keep mine';
+
+  @override
+  String get keepTheirs => 'Use the server\'s';
+
+  @override
+  String get retryChange => 'Send again';
+
+  @override
+  String get discardChange => 'Discard';
+
+  @override
+  String get issueActionError => 'That choice could not be applied. Try again.';
+
+  @override
+  String get moreOptions => 'More options';
+
+  @override
+  String get demoTitle => 'Demo panel';
+
+  @override
+  String get demoIntro =>
+      'The server of this demo runs inside the app. Make it fail, or change data as if from another device, and watch how the app copes.';
+
+  @override
+  String demoStats(int records, int requests) {
+    return '$records records on the server · $requests requests received';
+  }
+
+  @override
+  String get demoNetwork => 'Network';
+
+  @override
+  String get demoOffline => 'No connection';
+
+  @override
+  String get demoOfflineHint =>
+      'Every request fails as if there were no network.';
+
+  @override
+  String get demoFailureRate => 'Server errors (500)';
+
+  @override
+  String get demoLatency => 'Response time';
+
+  @override
+  String demoSeconds(double seconds) {
+    final intl.NumberFormat secondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String secondsString = secondsNumberFormat.format(seconds);
+
+    return '$secondsString s';
+  }
+
+  @override
+  String get demoNextChange => 'Next change sent';
+
+  @override
+  String get demoLoseAnswer => 'Lose the answer';
+
+  @override
+  String get demoLoseAnswerHint =>
+      'The server applies the change, but its answer never arrives. The app sends it again without duplicating it.';
+
+  @override
+  String get demoReject => 'Reject it';
+
+  @override
+  String get demoRejectHint =>
+      'The server refuses the change. It waits in Changes to review.';
+
+  @override
+  String get demoOtherDevice => 'Another device';
+
+  @override
+  String get demoRenamePlot => 'Rename a plot';
+
+  @override
+  String get demoRenamePlotHint =>
+      'Edit the same plot here before syncing to cause a conflict.';
+
+  @override
+  String get demoDeletePlot => 'Delete a plot';
+
+  @override
+  String get demoAddVisit => 'Add a visit';
+
+  @override
+  String get demoArmed => 'Done. It applies to the next change sent.';
+
+  @override
+  String get demoNoPlots => 'The server has no plots.';
+
+  @override
+  String demoRenamed(String name) {
+    return '$name was renamed on another device.';
+  }
+
+  @override
+  String demoDeleted(String name) {
+    return '$name was deleted on another device.';
+  }
+
+  @override
+  String demoVisitAdded(String name) {
+    return 'A visit to $name was added on another device.';
+  }
 }

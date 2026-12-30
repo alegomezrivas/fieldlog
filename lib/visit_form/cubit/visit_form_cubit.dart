@@ -85,8 +85,9 @@ class VisitFormCubit extends Cubit<VisitFormState> {
     emit(state.copyWith(status: VisitFormStatus.saving));
     try {
       final initial = _initial;
+      final String visitId;
       if (initial == null) {
-        await _repository.createVisit(
+        visitId = (await _repository.createVisit(
           plotId: plot.id,
           type: state.type,
           lat: position.lat,
@@ -94,8 +95,9 @@ class VisitFormCubit extends Cubit<VisitFormState> {
           visitedAt: state.visitedAt,
           notes: state.notes.trim(),
           accuracyM: state.accuracyM,
-        );
+        )).id;
       } else {
+        visitId = initial.id;
         await _repository.updateVisit(
           Visit(
             id: initial.id,
@@ -112,7 +114,9 @@ class VisitFormCubit extends Cubit<VisitFormState> {
           ),
         );
       }
-      emit(state.copyWith(status: VisitFormStatus.saved));
+      emit(
+        state.copyWith(status: VisitFormStatus.saved, savedVisitId: visitId),
+      );
     } on Object catch (error, stackTrace) {
       addError(error, stackTrace);
       emit(state.copyWith(status: VisitFormStatus.failure));

@@ -1,4 +1,5 @@
 import 'package:field_repository/field_repository.dart';
+import 'package:fieldlog/demo/view/demo_page.dart';
 import 'package:fieldlog/l10n/l10n.dart';
 import 'package:fieldlog/l10n/labels.dart';
 import 'package:fieldlog/map/field_map.dart';
@@ -8,6 +9,7 @@ import 'package:fieldlog/plot_form/view/plot_form_page.dart';
 import 'package:fieldlog/plots/bloc/plots_bloc.dart';
 import 'package:fieldlog/sync/bloc/sync_bloc.dart';
 import 'package:fieldlog/sync/view/sync_status_button.dart';
+import 'package:fieldlog/sync_issues/view/sync_issues_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,6 +51,17 @@ class _PlotsViewState extends State<PlotsView> {
             onPressed: () => setState(() => _showList = !_showList),
           ),
           const SyncStatusButton(),
+          PopupMenuButton<Route<void> Function()>(
+            tooltip: l10n.moreOptions,
+            onSelected: (route) => Navigator.of(context).push(route()),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: SyncIssuesPage.route,
+                child: Text(l10n.reviewChanges),
+              ),
+              PopupMenuItem(value: DemoPage.route, child: Text(l10n.demoTitle)),
+            ],
+          ),
         ],
       ),
       body: BlocBuilder<PlotsBloc, PlotsState>(

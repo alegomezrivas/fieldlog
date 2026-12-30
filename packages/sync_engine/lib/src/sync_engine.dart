@@ -85,7 +85,7 @@ final class SyncEngine {
 
       final PushResult result;
       try {
-        result = await _api.push(sending);
+        result = await _api.push(await _upload(sending));
       } on SyncUnavailable catch (error) {
         await _store.markRetry(
           sending,
@@ -112,6 +112,15 @@ final class SyncEngine {
     }
 
     return summary;
+  }
+
+  /// Uploads the file of [operation] first, if it has one, so the record
+  /// never reaches the server before its file.
+  Future<PendingOperation> _upload(PendingOperation operation) async {
+    final bytes = await _store.attachmentOf(operation);
+    if (bytes == null) return operation;
+    final url = await _api.upload(operation.record, bytes);
+    return await _store.markUploaded(operation, url);
   }
 
   Future<int> _receive() async {

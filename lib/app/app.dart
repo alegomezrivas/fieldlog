@@ -1,13 +1,18 @@
 import 'dart:async';
 
 import 'package:field_repository/field_repository.dart';
+import 'package:fieldlog/demo/demo_controls.dart';
 import 'package:fieldlog/l10n/l10n.dart';
 import 'package:fieldlog/location/location_service.dart';
 import 'package:fieldlog/map/field_map.dart';
 import 'package:fieldlog/offline_map/cubit/offline_map_cubit.dart';
 import 'package:fieldlog/offline_map/data/offline_map_installer.dart';
+import 'package:fieldlog/photos/photo_files.dart';
+import 'package:fieldlog/photos/photo_images.dart';
+import 'package:fieldlog/photos/photo_source.dart';
 import 'package:fieldlog/plots/view/plots_page.dart';
 import 'package:fieldlog/sync/bloc/sync_bloc.dart';
+import 'package:fieldlog/sync_issues/bloc/sync_issues_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,18 +23,30 @@ final class AppDependencies {
     required this.mapRenderer,
     required this.plots,
     required this.visits,
+    required this.photos,
+    required this.photoFiles,
+    required this.photoSource,
+    required this.photoImages,
     required this.location,
     required this.sync,
     required this.outbox,
+    required this.issues,
+    required this.demo,
   });
 
   final OfflineMapInstaller mapInstaller;
   final MapRenderer mapRenderer;
   final PlotRepository plots;
   final VisitRepository visits;
+  final PhotoRepository photos;
+  final PhotoFiles photoFiles;
+  final PhotoSource photoSource;
+  final PhotoImages photoImages;
   final LocationService location;
   final SyncRunner sync;
   final Stream<OutboxSummary> Function() outbox;
+  final SyncIssueActions issues;
+  final DemoControls demo;
 }
 
 class App extends StatelessWidget {
@@ -46,7 +63,13 @@ class App extends StatelessWidget {
         RepositoryProvider.value(value: deps.mapRenderer),
         RepositoryProvider.value(value: deps.plots),
         RepositoryProvider.value(value: deps.visits),
+        RepositoryProvider.value(value: deps.photos),
+        RepositoryProvider.value(value: deps.photoFiles),
+        RepositoryProvider.value(value: deps.photoSource),
+        RepositoryProvider.value(value: deps.photoImages),
         RepositoryProvider.value(value: deps.location),
+        RepositoryProvider.value(value: deps.issues),
+        RepositoryProvider.value(value: deps.demo),
       ],
       child: MultiBlocProvider(
         providers: [

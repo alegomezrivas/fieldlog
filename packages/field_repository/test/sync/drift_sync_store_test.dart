@@ -78,24 +78,6 @@ void main() {
       expect(operations.first.parent, isNull);
       expect(operations.last.parent, plotKey);
     });
-
-    test('leaves photos out for now', () async {
-      await db
-          .into(db.outbox)
-          .insert(
-            OutboxCompanion.insert(
-              opId: 'photo-op',
-              entityType: EntityType.photo,
-              entityId: 'photo-1',
-              kind: OperationKind.create,
-              payload: '{}',
-              baseVersion: 0,
-              createdAt: now,
-            ),
-          );
-
-      expect(await store.operations(), isEmpty);
-    });
   });
 
   group('markSending', () {

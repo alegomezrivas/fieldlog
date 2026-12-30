@@ -1,6 +1,7 @@
 import 'package:field_repository/field_repository.dart';
 import 'package:fieldlog/location/location_service.dart';
 import 'package:fieldlog/map/field_map.dart';
+import 'package:fieldlog/photos/photo_source.dart';
 import 'package:fieldlog/visit_form/view/visit_form_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +20,7 @@ void main() {
   const outside = GeoPoint(lng: -7.9, lat: 37.1);
 
   setUpAll(() {
+    registerFallbackValue(PhotoOrigin.camera);
     registerFallbackValue(buildVisit());
     registerFallbackValue(VisitType.observation);
     registerFallbackValue(DateTime(2026));
@@ -153,6 +155,83 @@ void main() {
 
       expect(find.textContaining('Resolve the conflict'), findsOneWidget);
       expect(find.byType(VisitFormPage), findsOneWidget);
+    });
+
+    testWidgets('keeps photos of a new visit and saves them with it', (
+      tester,
+    ) async {
+      final photos = MockPhotoRepository();
+      final source = MockPhotoSource();
+      when(() => photos.watchPhotos(any())).thenAnswer((_) => Stream.value([]));
+      when(
+        () => photos.addPhoto(
+          visitId: any(named: 'visitId'),
+          fileName: any(named: 'fileName'),
+          takenAt: any(named: 'takenAt'),
+        ),
+      ).thenAnswer(
+        (_) async => Photo(
+          id: 'ph1',
+          visitId: existing.id,
+          localPath: 'photo-1.jpg',
+          remoteUrl: null,
+          takenAt: null,
+          version: 0,
+          syncStatus: SyncStatus.pending,
+        ),
+      );
+      when(() => source.pick(PhotoOrigin.camera)).thenAnswer((_) async => [1]);
+
+      await tester.pumpApp(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () =>
+                Navigator.of(context).push(VisitFormPage.route(plot: plot)),
+            child: const Text('open'),
+          ),
+        ),
+        visits: repository,
+        location: location,
+        renderer: renderer,
+        photos: photos,
+        photoSource: source,
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      // The form scrolls; the photos are at its end.
+      await tester.scrollUntilVisible(
+        find.byTooltip('Add photo'),
+        100,
+        scrollable: find
+            .ancestor(of: find.text('Notes'), matching: find.byType(Scrollable))
+            .first,
+      );
+      await tester.ensureVisible(find.byTooltip('Add photo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Add photo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Take a photo'));
+      // Saving the image writes a real file, which needs real time.
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Delete'), findsOneWidget);
+
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => photos.addPhoto(
+          visitId: existing.id,
+          fileName: 'photo-1.jpg',
+          takenAt: any(named: 'takenAt'),
+        ),
+      ).called(1);
     });
 
     testWidgets('picks a new date and time', (tester) async {
