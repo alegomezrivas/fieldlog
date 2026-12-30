@@ -55,11 +55,21 @@ class _NativeMap extends StatelessWidget {
           for (final plot in plots)
             Feature(geometry: Polygon.from([_closed(plot.boundary)])),
         ],
-        color: .literal(color.withValues(alpha: 0.35)),
+        color: .literal(color.withValues(alpha: 0.45)),
         outlineColor: .literal(color),
         onClick: onPlotTap == null
             ? null
             : (event) => onPlotTap(plots[event.index].id),
+      );
+      // The outline of a fill is one pixel wide; a line makes it visible
+      // when the map is zoomed out.
+      yield PolylineLayer(
+        polylines: [
+          for (final plot in plots)
+            Feature(geometry: LineString.from(_closed(plot.boundary))),
+        ],
+        color: .literal(color),
+        width: const .literal(2.5),
       );
     }
   }

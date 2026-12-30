@@ -80,6 +80,8 @@ class _PlotsViewState extends State<PlotsView> {
           );
         },
       ),
+      // In the middle, so the map attribution stays visible.
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.of(context).push(PlotFormPage.route()),
         icon: const Icon(Icons.add),

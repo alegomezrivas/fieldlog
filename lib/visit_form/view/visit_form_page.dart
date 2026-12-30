@@ -107,7 +107,7 @@ class VisitFormView extends StatelessWidget {
                 selector: (state) => state.position,
                 builder: (context, position) => FieldMap(
                   center: centerOf(cubit.plot.boundary),
-                  zoom: 16,
+                  zoom: 15.5,
                   plots: [MapPlot.of(cubit.plot)],
                   marker: position,
                   onTap: cubit.pointPicked,

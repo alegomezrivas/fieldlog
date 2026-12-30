@@ -57,8 +57,8 @@ abstract interface class MapRenderer {
   Widget render(FieldMapConfig config);
 }
 
-/// The center of the offline map: Faro.
-const faroCenter = GeoPoint(lng: -7.935, lat: 37.05);
+/// Where the map opens: the farmland north of Faro, with the demo plots.
+const faroCenter = GeoPoint(lng: -7.925, lat: 37.064);
 
 /// A map of the offline area, once its files are ready.
 class FieldMap extends StatelessWidget {

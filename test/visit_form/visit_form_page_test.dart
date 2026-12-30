@@ -212,8 +212,13 @@ void main() {
       await tester.tap(find.byTooltip('Add photo'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Take a photo'));
-      // Saving the image writes a real file, which needs real time.
-      for (var i = 0; i < 10; i++) {
+      // Saving the image writes a real file, which needs real time: wait
+      // until its thumbnail shows, for at most a few seconds.
+      for (
+        var i = 0;
+        i < 200 && find.byTooltip('Delete').evaluate().isEmpty;
+        i++
+      ) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );

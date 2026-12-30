@@ -90,7 +90,7 @@ class PlotDetailView extends StatelessWidget {
                   height: 220,
                   child: FieldMap(
                     center: centerOf(plot.boundary),
-                    zoom: 15.5,
+                    zoom: 15,
                     plots: [MapPlot.of(plot)],
                   ),
                 ),
@@ -121,6 +121,9 @@ class PlotDetailView extends StatelessWidget {
               const SliverToBoxAdapter(child: SizedBox(height: 88)),
             ],
           ),
+          // In the middle, so the map attribution stays visible.
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.centerFloat,
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () =>
                 Navigator.of(context).push(VisitFormPage.route(plot: plot)),
