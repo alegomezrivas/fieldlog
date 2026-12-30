@@ -77,6 +77,16 @@ class Photos extends Table {
   TextColumn get localPath => text().nullable()();
   TextColumn get remoteUrl => text().nullable()();
 
+  /// Last version confirmed by the server, or 0 if it was never synced.
+  /// Added in schema version 2.
+  IntColumn get version => integer().withDefault(const Constant(0))();
+
+  /// When the photo was taken. Null only for rows from schema version 1.
+  DateTimeColumn get takenAt => dateTime().nullable()();
+
+  /// Set when the user deletes the photo, until the server confirms it.
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 

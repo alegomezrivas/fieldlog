@@ -72,3 +72,34 @@ CI fails if line coverage of either package drops below 90%
   overlap; a request during a round starts one more when it ends.
 - `SyncActivity` (`field_repository`) counts the waiting changes for the
   status button in the app bar.
+
+## Photos
+
+- A photo is a record of type `photo` that belongs to a visit. Photos never
+  change: there are creates and deletes only.
+- Before the engine sends the create of a photo, it asks the store for its
+  file (`SyncStore.attachmentOf`), uploads it (`SyncApi.upload`) and stores the
+  address it gets (`markUploaded`). Only then the record goes out, so the server
+  never holds a photo without its image. A failed upload is retried like any
+  other request.
+- Photos from the server arrive without a file. `PhotoImages` downloads the
+  image the first time it is shown and keeps it in the photos folder.
+- In the app, images are compressed with `flutter_image_compress` to 1600 px
+  before they are stored. Files that no photo uses any more are deleted when
+  the app starts.
+- Schema version 2 adds `version`, `taken_at` and `deleted_at` to `photos`
+  (`packages/field_database`, migration tested with `drift_dev`).
+
+## Changes that need the user
+
+`SyncIssues` lists conflicts and rejected changes. In the app, "Changes to
+review" shows both copies of a conflict side by side, with "Keep mine" and
+"Use the server's". A rejected change can be sent again; a rejected create or
+delete can also be discarded. A rejected update cannot: the server copy it was
+based on is not stored on the device, so the user edits the record instead.
+
+## Demo panel
+
+From the menu of the home screen. It switches the demo server off, adds 500
+errors and delay, loses the answer to the next change or rejects it, and acts
+as another device that renames or deletes a plot or adds a visit.

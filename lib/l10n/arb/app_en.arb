@@ -16,14 +16,20 @@
   "plotSubtitle": "{crop} · {area} ha",
   "@plotSubtitle": {
     "placeholders": {
-      "crop": {"type": "String"},
-      "area": {"type": "String"}
+      "crop": {
+        "type": "String"
+      },
+      "area": {
+        "type": "String"
+      }
     }
   },
   "areaValue": "{area} ha",
   "@areaValue": {
     "placeholders": {
-      "area": {"type": "String"}
+      "area": {
+        "type": "String"
+      }
     }
   },
   "newPlot": "New plot",
@@ -39,7 +45,9 @@
   "deletePlotTitle": "Delete {name}?",
   "@deletePlotTitle": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "deletePlotMessage": "Its visits are deleted too.",
@@ -48,7 +56,9 @@
   "visitsTitle": "Visits ({count})",
   "@visitsTitle": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "visitsEmpty": "No visits yet.",
@@ -66,7 +76,9 @@
   "locationAccuracy": "GPS position, ±{meters} m",
   "@locationAccuracy": {
     "placeholders": {
-      "meters": {"type": "int"}
+      "meters": {
+        "type": "int"
+      }
     }
   },
   "locationManual": "Position set on the map",
@@ -89,27 +101,130 @@
   "syncPendingCount": "{count, plural, =1{1 change waiting to be sent} other{{count} changes waiting to be sent}}",
   "@syncPendingCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "syncConflictCount": "{count, plural, =1{1 conflict to resolve} other{{count} conflicts to resolve}}",
   "@syncConflictCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "syncFailedCount": "{count, plural, =1{1 change rejected by the server} other{{count} changes rejected by the server}}",
   "@syncFailedCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "syncLastSynced": "Last sync: {time}",
   "@syncLastSynced": {
     "placeholders": {
-      "time": {"type": "String"}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "syncNever": "Not synced yet.",
-  "syncNow": "Sync now"
+  "syncNow": "Sync now",
+  "photosTitle": "Photos",
+  "addPhoto": "Add photo",
+  "takePhoto": "Take a photo",
+  "chooseFromGallery": "Choose from the gallery",
+  "photoError": "The photo could not be added or deleted.",
+  "photoOnServer": "On the server. It downloads when there is a connection.",
+  "deletePhotoTitle": "Delete this photo?",
+  "reviewChanges": "Review changes",
+  "issuesTitle": "Changes to review",
+  "issuesEmpty": "Nothing to review. Every change is on the server or on its way.",
+  "issuePlot": "Plot",
+  "issueVisit": "Visit",
+  "issuePhoto": "Photo",
+  "issueChangedElsewhere": "Changed on another device since you edited it.",
+  "issueDeletedElsewhere": "Deleted on another device since you edited it.",
+  "issueRejected": "Rejected by the server: {reason}",
+  "@issueRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "issueMine": "Yours",
+  "issueTheirs": "Server",
+  "issueDeleted": "Deleted",
+  "keepMine": "Keep mine",
+  "keepTheirs": "Use the server's",
+  "retryChange": "Send again",
+  "discardChange": "Discard",
+  "issueActionError": "That choice could not be applied. Try again.",
+  "moreOptions": "More options",
+  "demoTitle": "Demo panel",
+  "demoIntro": "The server of this demo runs inside the app. Make it fail, or change data as if from another device, and watch how the app copes.",
+  "demoStats": "{records} records on the server · {requests} requests received",
+  "@demoStats": {
+    "placeholders": {
+      "records": {
+        "type": "int"
+      },
+      "requests": {
+        "type": "int"
+      }
+    }
+  },
+  "demoNetwork": "Network",
+  "demoOffline": "No connection",
+  "demoOfflineHint": "Every request fails as if there were no network.",
+  "demoFailureRate": "Server errors (500)",
+  "demoLatency": "Response time",
+  "demoSeconds": "{seconds} s",
+  "@demoSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "double",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "demoNextChange": "Next change sent",
+  "demoLoseAnswer": "Lose the answer",
+  "demoLoseAnswerHint": "The server applies the change, but its answer never arrives. The app sends it again without duplicating it.",
+  "demoReject": "Reject it",
+  "demoRejectHint": "The server refuses the change. It waits in Changes to review.",
+  "demoOtherDevice": "Another device",
+  "demoRenamePlot": "Rename a plot",
+  "demoRenamePlotHint": "Edit the same plot here before syncing to cause a conflict.",
+  "demoDeletePlot": "Delete a plot",
+  "demoAddVisit": "Add a visit",
+  "demoArmed": "Done. It applies to the next change sent.",
+  "demoNoPlots": "The server has no plots.",
+  "demoRenamed": "{name} was renamed on another device.",
+  "@demoRenamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "demoDeleted": "{name} was deleted on another device.",
+  "@demoDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "demoVisitAdded": "A visit to {name} was added on another device.",
+  "@demoVisitAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

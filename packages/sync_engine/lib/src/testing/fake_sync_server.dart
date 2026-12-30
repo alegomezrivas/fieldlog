@@ -6,10 +6,15 @@ import 'package:sync_engine/src/sync_api.dart';
 /// In-memory server with the rules a real one would follow, and switches to
 /// cause the failures a real network has.
 ///
-/// Records of type `visit` belong to the `plot` named in their `plotId`.
+/// Records of type `visit` belong to the `plot` named in their `plotId`, and
+/// records of type `photo` to the `visit` named in their `visitId`. A photo
+/// can only be created once its file is uploaded, and never changes.
 final class FakeSyncServer implements SyncApi {
-  /// [seed] makes the random failures repeatable.
-  new({int seed = 0, this.pageSize = 50}) : _random = Random(seed);
+  /// [seed] makes the random failures repeatable. Uploaded files go to
+  /// [files], in memory unless another storage is given.
+  new({int seed = 0, this.pageSize = 50, FileStorage? files})
+    : _random = Random(seed),
+      _files = files ?? MemoryFileStorage();
 
   /// Restores a server saved with [toJson]. The switches that cause failures
   /// are not saved and start off.
@@ -17,11 +22,15 @@ final class FakeSyncServer implements SyncApi {
     Map<String, Object?> json, {
     int seed = 0,
     int pageSize = 50,
+    FileStorage? files,
   }) {
-    final server = FakeSyncServer(seed: seed, pageSize: pageSize);
+    final server = FakeSyncServer(seed: seed, pageSize: pageSize, files: files);
     for (final item in json['log']! as List<Object?>) {
       server._store(_recordFromJson(item! as Map<String, Object?>));
     }
+    server._uploaded.addAll(
+      (json['files'] as List<Object?>? ?? const []).cast<String>(),
+    );
     final results = json['results']! as Map<String, Object?>;
     for (final MapEntry(:key, :value) in results.entries) {
       server._results[key] = _resultFromJson(value! as Map<String, Object?>);
@@ -31,6 +40,7 @@ final class FakeSyncServer implements SyncApi {
 
   final int pageSize;
   final Random _random;
+  final FileStorage _files;
 
   /// When true, every request fails as if there were no connection.
   bool offline = false;
@@ -46,6 +56,7 @@ final class FakeSyncServer implements SyncApi {
 
   final Map<RecordKey, RemoteRecord> _records = {};
   final Map<String, PushResult> _results = {};
+  final Set<String> _uploaded = {};
   final List<RemoteRecord> _log = [];
 
   /// Requests received, including the ones that failed.
@@ -70,6 +81,7 @@ final class FakeSyncServer implements SyncApi {
   /// restore the server with [FakeSyncServer.fromJson].
   Map<String, Object?> toJson() => {
     'log': [for (final record in _log) _recordToJson(record)],
+    'files': _uploaded.toList(),
     'results': {
       for (final MapEntry(:key, :value) in _results.entries)
         key: _resultToJson(value),
@@ -94,6 +106,23 @@ final class FakeSyncServer implements SyncApi {
       throw const SyncUnavailable('Connection lost before the answer');
     }
     return result;
+  }
+
+  @override
+  Future<String> upload(RecordKey record, List<int> bytes) async {
+    await _beforeRequest();
+    final url = 'fake://files/${record.type}/${record.id}';
+    await _files.write(url, bytes);
+    _uploaded.add(url);
+    return url;
+  }
+
+  @override
+  Future<List<int>> download(String url) async {
+    await _beforeRequest();
+    final bytes = await _files.read(url);
+    if (bytes == null) throw StateError('No file at $url');
+    return bytes;
   }
 
   @override
@@ -134,10 +163,14 @@ final class FakeSyncServer implements SyncApi {
             RemoteRecord(record: key, version: current?.version ?? 0),
           );
         }
+        if (key.type == 'photo' && !_hasFile(operation.payload)) {
+          return const Rejected('The file of the photo was not uploaded');
+        }
         return Accepted(_write(key, operation.payload));
 
       case ChangeKind.update:
         if (current == null) return const Rejected('Record does not exist');
+        if (key.type == 'photo') return const Rejected('Photos never change');
         if (current.isDeleted || current.version != operation.baseVersion) {
           return Conflict(current);
         }
@@ -153,9 +186,18 @@ final class FakeSyncServer implements SyncApi {
   }
 
   RecordKey? _parentOf(RecordKey key, Map<String, Object?> payload) {
-    if (key.type != 'visit') return null;
-    final plotId = payload['plotId'];
-    return plotId is String ? RecordKey('plot', plotId) : null;
+    final (type, field) = switch (key.type) {
+      'visit' => ('plot', 'plotId'),
+      'photo' => ('visit', 'visitId'),
+      _ => (null, null),
+    };
+    final id = field == null ? null : payload[field];
+    return type != null && id is String ? RecordKey(type, id) : null;
+  }
+
+  bool _hasFile(Map<String, Object?> payload) {
+    final url = payload['remoteUrl'];
+    return url is String && _uploaded.contains(url);
   }
 
   int _write(RecordKey key, Map<String, Object?> payload) {
@@ -168,12 +210,17 @@ final class FakeSyncServer implements SyncApi {
     final version = (_records[key]?.version ?? 0) + 1;
     _store(RemoteRecord(record: key, version: version));
 
-    if (key.type == 'plot') {
-      // Visits are deleted together with their plot.
+    // Visits are deleted with their plot, and photos with their visit.
+    final (childType, field) = switch (key.type) {
+      'plot' => ('visit', 'plotId'),
+      'visit' => ('photo', 'visitId'),
+      _ => (null, null),
+    };
+    if (childType != null) {
       for (final record in _records.values.toList()) {
-        if (record.record.type == 'visit' &&
+        if (record.record.type == childType &&
             !record.isDeleted &&
-            record.payload!['plotId'] == key.id) {
+            record.payload![field] == key.id) {
           _delete(record.record);
         }
       }
@@ -219,4 +266,23 @@ final class FakeSyncServer implements SyncApi {
         'rejected' => Rejected(json['reason']! as String),
         final type => throw FormatException('Unknown result type $type'),
       };
+}
+
+/// Where a [FakeSyncServer] keeps uploaded files.
+abstract interface class FileStorage {
+  Future<void> write(String key, List<int> bytes);
+
+  /// The bytes stored under [key], or null if there are none.
+  Future<List<int>?> read(String key);
+}
+
+final class MemoryFileStorage implements FileStorage {
+  final Map<String, List<int>> _files = {};
+
+  @override
+  Future<void> write(String key, List<int> bytes) async =>
+      _files[key] = List.unmodifiable(bytes);
+
+  @override
+  Future<List<int>?> read(String key) async => _files[key];
 }

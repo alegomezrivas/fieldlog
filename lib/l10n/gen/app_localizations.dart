@@ -490,6 +490,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync now'**
   String get syncNow;
+
+  /// No description provided for @photosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get photosTitle;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get addPhoto;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from the gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @photoError.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be added or deleted.'**
+  String get photoError;
+
+  /// No description provided for @photoOnServer.
+  ///
+  /// In en, this message translates to:
+  /// **'On the server. It downloads when there is a connection.'**
+  String get photoOnServer;
+
+  /// No description provided for @deletePhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this photo?'**
+  String get deletePhotoTitle;
+
+  /// No description provided for @reviewChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Review changes'**
+  String get reviewChanges;
+
+  /// No description provided for @issuesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to review'**
+  String get issuesTitle;
+
+  /// No description provided for @issuesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review. Every change is on the server or on its way.'**
+  String get issuesEmpty;
+
+  /// No description provided for @issuePlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Plot'**
+  String get issuePlot;
+
+  /// No description provided for @issueVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit'**
+  String get issueVisit;
+
+  /// No description provided for @issuePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get issuePhoto;
+
+  /// No description provided for @issueChangedElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed on another device since you edited it.'**
+  String get issueChangedElsewhere;
+
+  /// No description provided for @issueDeletedElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted on another device since you edited it.'**
+  String get issueDeletedElsewhere;
+
+  /// No description provided for @issueRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected by the server: {reason}'**
+  String issueRejected(String reason);
+
+  /// No description provided for @issueMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours'**
+  String get issueMine;
+
+  /// No description provided for @issueTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get issueTheirs;
+
+  /// No description provided for @issueDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get issueDeleted;
+
+  /// No description provided for @keepMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get keepMine;
+
+  /// No description provided for @keepTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the server\'s'**
+  String get keepTheirs;
+
+  /// No description provided for @retryChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get retryChange;
+
+  /// No description provided for @discardChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardChange;
+
+  /// No description provided for @issueActionError.
+  ///
+  /// In en, this message translates to:
+  /// **'That choice could not be applied. Try again.'**
+  String get issueActionError;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get moreOptions;
+
+  /// No description provided for @demoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo panel'**
+  String get demoTitle;
+
+  /// No description provided for @demoIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The server of this demo runs inside the app. Make it fail, or change data as if from another device, and watch how the app copes.'**
+  String get demoIntro;
+
+  /// No description provided for @demoStats.
+  ///
+  /// In en, this message translates to:
+  /// **'{records} records on the server · {requests} requests received'**
+  String demoStats(int records, int requests);
+
+  /// No description provided for @demoNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get demoNetwork;
+
+  /// No description provided for @demoOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get demoOffline;
+
+  /// No description provided for @demoOfflineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every request fails as if there were no network.'**
+  String get demoOfflineHint;
+
+  /// No description provided for @demoFailureRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Server errors (500)'**
+  String get demoFailureRate;
+
+  /// No description provided for @demoLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'Response time'**
+  String get demoLatency;
+
+  /// No description provided for @demoSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String demoSeconds(double seconds);
+
+  /// No description provided for @demoNextChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Next change sent'**
+  String get demoNextChange;
+
+  /// No description provided for @demoLoseAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Lose the answer'**
+  String get demoLoseAnswer;
+
+  /// No description provided for @demoLoseAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server applies the change, but its answer never arrives. The app sends it again without duplicating it.'**
+  String get demoLoseAnswerHint;
+
+  /// No description provided for @demoReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject it'**
+  String get demoReject;
+
+  /// No description provided for @demoRejectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refuses the change. It waits in Changes to review.'**
+  String get demoRejectHint;
+
+  /// No description provided for @demoOtherDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Another device'**
+  String get demoOtherDevice;
+
+  /// No description provided for @demoRenamePlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename a plot'**
+  String get demoRenamePlot;
+
+  /// No description provided for @demoRenamePlotHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the same plot here before syncing to cause a conflict.'**
+  String get demoRenamePlotHint;
+
+  /// No description provided for @demoDeletePlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete a plot'**
+  String get demoDeletePlot;
+
+  /// No description provided for @demoAddVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a visit'**
+  String get demoAddVisit;
+
+  /// No description provided for @demoArmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. It applies to the next change sent.'**
+  String get demoArmed;
+
+  /// No description provided for @demoNoPlots.
+  ///
+  /// In en, this message translates to:
+  /// **'The server has no plots.'**
+  String get demoNoPlots;
+
+  /// No description provided for @demoRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was renamed on another device.'**
+  String demoRenamed(String name);
+
+  /// No description provided for @demoDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was deleted on another device.'**
+  String demoDeleted(String name);
+
+  /// No description provided for @demoVisitAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'A visit to {name} was added on another device.'**
+  String demoVisitAdded(String name);
 }
 
 class _AppLocalizationsDelegate

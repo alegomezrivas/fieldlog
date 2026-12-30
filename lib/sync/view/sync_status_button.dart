@@ -1,6 +1,7 @@
 import 'package:fieldlog/l10n/l10n.dart';
 import 'package:fieldlog/l10n/labels.dart';
 import 'package:fieldlog/sync/bloc/sync_bloc.dart';
+import 'package:fieldlog/sync_issues/view/sync_issues_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -78,7 +79,8 @@ class SyncDetailsSheet extends StatelessWidget {
         ].nonNulls;
 
         return SafeArea(
-          child: Padding(
+          // The sheet is short on small screens.
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -88,6 +90,14 @@ class SyncDetailsSheet extends StatelessWidget {
                 Text(l10n.syncTitle, style: textTheme.titleLarge),
                 for (final line in lines) Text(line),
                 const SizedBox(height: 8),
+                if (state.needsAttention)
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context)
+                      ..pop()
+                      ..push(SyncIssuesPage.route()),
+                    icon: const Icon(Icons.rule),
+                    label: Text(l10n.reviewChanges),
+                  ),
                 FilledButton.icon(
                   onPressed: state.phase == SyncPhase.syncing
                       ? null

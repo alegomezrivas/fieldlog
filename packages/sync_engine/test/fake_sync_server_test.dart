@@ -33,6 +33,79 @@ void main() {
 
   setUp(() => server = FakeSyncServer());
 
+  group('FakeSyncServer files', () {
+    const photo = RecordKey('photo', 'ph1');
+
+    test('keeps uploaded files until they are downloaded', () async {
+      final url = await server.upload(photo, [7, 8]);
+
+      expect(await server.download(url), [7, 8]);
+      expect(() => server.download('fake://missing'), throwsStateError);
+    });
+
+    test('deletes photos with their visit', () async {
+      await server.push(operation(plot, ChangeKind.create));
+      await server.push(
+        operation(visit, ChangeKind.create, payload: {'plotId': 'p1'}),
+      );
+      final url = await server.upload(photo, [1]);
+      final created = await server.push(
+        operation(
+          photo,
+          ChangeKind.create,
+          payload: {'visitId': 'v1', 'remoteUrl': url},
+        ),
+      );
+      expect(created, isA<Accepted>());
+
+      expect(
+        await server.push(operation(photo, ChangeKind.update, baseVersion: 1)),
+        isA<Rejected>(),
+      );
+
+      server.deleteFromOtherDevice(plot);
+      expect(server.liveRecords, isEmpty);
+    });
+
+    test('refuses a photo of a visit that does not exist', () async {
+      final url = await server.upload(photo, [1]);
+
+      final result = await server.push(
+        operation(
+          photo,
+          ChangeKind.create,
+          payload: {'visitId': 'gone', 'remoteUrl': url},
+        ),
+      );
+
+      expect(result, isA<Conflict>());
+    });
+
+    test('remembers its files after a restart', () async {
+      final files = MemoryFileStorage();
+      final first = FakeSyncServer(files: files);
+      final url = await first.upload(photo, [5]);
+
+      final second = FakeSyncServer.fromJson(first.toJson(), files: files);
+      await second.push(operation(plot, ChangeKind.create));
+      await second.push(
+        operation(visit, ChangeKind.create, payload: {'plotId': 'p1'}),
+      );
+
+      expect(
+        await second.push(
+          operation(
+            photo,
+            ChangeKind.create,
+            payload: {'visitId': 'v1', 'remoteUrl': url},
+          ),
+        ),
+        isA<Accepted>(),
+      );
+      expect(await second.download(url), [5]);
+    });
+  });
+
   group('FakeSyncServer', () {
     test('applies an operation id only once', () async {
       final create = operation(plot, ChangeKind.create);

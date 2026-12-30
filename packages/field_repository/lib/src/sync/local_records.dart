@@ -20,7 +20,9 @@ final class LocalRecords {
     EntityType.visit => (await (_database.select(
       _database.visits,
     )..where((v) => v.id.equals(key.id))).getSingleOrNull())?.version,
-    EntityType.photo => null,
+    EntityType.photo => (await (_database.select(
+      _database.photos,
+    )..where((p) => p.id.equals(key.id))).getSingleOrNull())?.version,
   };
 
   Future<void> setVersion(RecordKey key, int version) async {
@@ -34,7 +36,9 @@ final class LocalRecords {
               ..where((v) => v.id.equals(key.id)))
             .write(VisitsCompanion(version: Value(version)));
       case EntityType.photo:
-        break;
+        await (_database.update(_database.photos)
+              ..where((p) => p.id.equals(key.id)))
+            .write(PhotosCompanion(version: Value(version)));
     }
   }
 
@@ -91,7 +95,26 @@ final class LocalRecords {
               ),
             );
       case EntityType.photo:
-        break;
+        final visitId = payload['visitId']! as String;
+        // The visit was removed here and the server will remove the photo
+        // too: there is nothing to attach it to.
+        if (await versionOf(RecordKey('visit', visitId)) == null) return;
+        final takenAt = payload['takenAt'] as String?;
+        // The local file, if any, is kept: only the server fields change.
+        await _database
+            .into(_database.photos)
+            .insertOnConflictUpdate(
+              PhotosCompanion.insert(
+                id: remote.record.id,
+                visitId: visitId,
+                remoteUrl: Value(payload['remoteUrl'] as String?),
+                takenAt: Value(
+                  takenAt == null ? null : DateTime.parse(takenAt),
+                ),
+                version: Value(remote.version),
+                deletedAt: const Value(null),
+              ),
+            );
     }
   }
 
@@ -103,8 +126,34 @@ final class LocalRecords {
       case EntityType.visit:
         await removeVisit(key.id);
       case EntityType.photo:
-        break;
+        await removePhoto(key.id);
     }
+  }
+
+  /// Brings back a record whose local delete was dropped.
+  Future<void> undelete(RecordKey key) async {
+    switch (_typeOf(key)) {
+      case EntityType.plot:
+        await (_database.update(_database.plots)
+              ..where((p) => p.id.equals(key.id)))
+            .write(const PlotsCompanion(deletedAt: Value(null)));
+        await _restoreVisitsOf(key.id);
+      case EntityType.visit:
+        await (_database.update(_database.visits)
+              ..where((v) => v.id.equals(key.id)))
+            .write(const VisitsCompanion(deletedAt: Value(null)));
+      case EntityType.photo:
+        await (_database.update(_database.photos)
+              ..where((p) => p.id.equals(key.id)))
+            .write(const PhotosCompanion(deletedAt: Value(null)));
+    }
+  }
+
+  Future<void> removePhoto(String photoId) async {
+    await removeOperations(EntityType.photo, [photoId]);
+    await (_database.delete(
+      _database.photos,
+    )..where((p) => p.id.equals(photoId))).go();
   }
 
   Future<void> removePlot(String plotId) async {
@@ -202,6 +251,7 @@ final class LocalRecords {
             null) {
       return;
     }
+    // A photo checks its visit in [write].
     await write(
       RemoteRecord(record: key, version: kept.version, payload: payload),
     );

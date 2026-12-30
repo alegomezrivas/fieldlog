@@ -1221,8 +1221,50 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, visitId, localPath, remoteUrl];
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _takenAtMeta = const VerificationMeta(
+    'takenAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> takenAt = GeneratedColumn<DateTime>(
+    'taken_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    visitId,
+    localPath,
+    remoteUrl,
+    version,
+    takenAt,
+    deletedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1260,6 +1302,24 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
         remoteUrl.isAcceptableOrUnknown(data['remote_url']!, _remoteUrlMeta),
       );
     }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('taken_at')) {
+      context.handle(
+        _takenAtMeta,
+        takenAt.isAcceptableOrUnknown(data['taken_at']!, _takenAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -1285,6 +1345,18 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, PhotoRow> {
         DriftSqlType.string,
         data['${effectivePrefix}remote_url'],
       ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      takenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}taken_at'],
+      ),
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
     );
   }
 
@@ -1302,11 +1374,24 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
   /// path, because iOS can move that folder when the app is updated.
   final String? localPath;
   final String? remoteUrl;
+
+  /// Last version confirmed by the server, or 0 if it was never synced.
+  /// Added in schema version 2.
+  final int version;
+
+  /// When the photo was taken. Null only for rows from schema version 1.
+  final DateTime? takenAt;
+
+  /// Set when the user deletes the photo, until the server confirms it.
+  final DateTime? deletedAt;
   const PhotoRow({
     required this.id,
     required this.visitId,
     this.localPath,
     this.remoteUrl,
+    required this.version,
+    this.takenAt,
+    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1318,6 +1403,13 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
     }
     if (!nullToAbsent || remoteUrl != null) {
       map['remote_url'] = Variable<String>(remoteUrl);
+    }
+    map['version'] = Variable<int>(version);
+    if (!nullToAbsent || takenAt != null) {
+      map['taken_at'] = Variable<DateTime>(takenAt);
+    }
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
     }
     return map;
   }
@@ -1332,6 +1424,13 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
       remoteUrl: remoteUrl == null && nullToAbsent
           ? const Value.absent()
           : Value(remoteUrl),
+      version: Value(version),
+      takenAt: takenAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(takenAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
     );
   }
 
@@ -1345,6 +1444,9 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
       visitId: serializer.fromJson<String>(json['visitId']),
       localPath: serializer.fromJson<String?>(json['localPath']),
       remoteUrl: serializer.fromJson<String?>(json['remoteUrl']),
+      version: serializer.fromJson<int>(json['version']),
+      takenAt: serializer.fromJson<DateTime?>(json['takenAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
     );
   }
   @override
@@ -1355,6 +1457,9 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
       'visitId': serializer.toJson<String>(visitId),
       'localPath': serializer.toJson<String?>(localPath),
       'remoteUrl': serializer.toJson<String?>(remoteUrl),
+      'version': serializer.toJson<int>(version),
+      'takenAt': serializer.toJson<DateTime?>(takenAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
     };
   }
 
@@ -1363,11 +1468,17 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
     String? visitId,
     Value<String?> localPath = const Value.absent(),
     Value<String?> remoteUrl = const Value.absent(),
+    int? version,
+    Value<DateTime?> takenAt = const Value.absent(),
+    Value<DateTime?> deletedAt = const Value.absent(),
   }) => PhotoRow(
     id: id ?? this.id,
     visitId: visitId ?? this.visitId,
     localPath: localPath.present ? localPath.value : this.localPath,
     remoteUrl: remoteUrl.present ? remoteUrl.value : this.remoteUrl,
+    version: version ?? this.version,
+    takenAt: takenAt.present ? takenAt.value : this.takenAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   PhotoRow copyWithCompanion(PhotosCompanion data) {
     return PhotoRow(
@@ -1375,6 +1486,9 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
       visitId: data.visitId.present ? data.visitId.value : this.visitId,
       localPath: data.localPath.present ? data.localPath.value : this.localPath,
       remoteUrl: data.remoteUrl.present ? data.remoteUrl.value : this.remoteUrl,
+      version: data.version.present ? data.version.value : this.version,
+      takenAt: data.takenAt.present ? data.takenAt.value : this.takenAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
@@ -1384,13 +1498,24 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
           ..write('id: $id, ')
           ..write('visitId: $visitId, ')
           ..write('localPath: $localPath, ')
-          ..write('remoteUrl: $remoteUrl')
+          ..write('remoteUrl: $remoteUrl, ')
+          ..write('version: $version, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('deletedAt: $deletedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, visitId, localPath, remoteUrl);
+  int get hashCode => Object.hash(
+    id,
+    visitId,
+    localPath,
+    remoteUrl,
+    version,
+    takenAt,
+    deletedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1398,7 +1523,10 @@ class PhotoRow extends DataClass implements Insertable<PhotoRow> {
           other.id == this.id &&
           other.visitId == this.visitId &&
           other.localPath == this.localPath &&
-          other.remoteUrl == this.remoteUrl);
+          other.remoteUrl == this.remoteUrl &&
+          other.version == this.version &&
+          other.takenAt == this.takenAt &&
+          other.deletedAt == this.deletedAt);
 }
 
 class PhotosCompanion extends UpdateCompanion<PhotoRow> {
@@ -1406,12 +1534,18 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
   final Value<String> visitId;
   final Value<String?> localPath;
   final Value<String?> remoteUrl;
+  final Value<int> version;
+  final Value<DateTime?> takenAt;
+  final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const PhotosCompanion({
     this.id = const Value.absent(),
     this.visitId = const Value.absent(),
     this.localPath = const Value.absent(),
     this.remoteUrl = const Value.absent(),
+    this.version = const Value.absent(),
+    this.takenAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PhotosCompanion.insert({
@@ -1419,6 +1553,9 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
     required String visitId,
     this.localPath = const Value.absent(),
     this.remoteUrl = const Value.absent(),
+    this.version = const Value.absent(),
+    this.takenAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        visitId = Value(visitId);
@@ -1427,6 +1564,9 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
     Expression<String>? visitId,
     Expression<String>? localPath,
     Expression<String>? remoteUrl,
+    Expression<int>? version,
+    Expression<DateTime>? takenAt,
+    Expression<DateTime>? deletedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1434,6 +1574,9 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
       if (visitId != null) 'visit_id': visitId,
       if (localPath != null) 'local_path': localPath,
       if (remoteUrl != null) 'remote_url': remoteUrl,
+      if (version != null) 'version': version,
+      if (takenAt != null) 'taken_at': takenAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1443,6 +1586,9 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
     Value<String>? visitId,
     Value<String?>? localPath,
     Value<String?>? remoteUrl,
+    Value<int>? version,
+    Value<DateTime?>? takenAt,
+    Value<DateTime?>? deletedAt,
     Value<int>? rowid,
   }) {
     return PhotosCompanion(
@@ -1450,6 +1596,9 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
       visitId: visitId ?? this.visitId,
       localPath: localPath ?? this.localPath,
       remoteUrl: remoteUrl ?? this.remoteUrl,
+      version: version ?? this.version,
+      takenAt: takenAt ?? this.takenAt,
+      deletedAt: deletedAt ?? this.deletedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1469,6 +1618,15 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
     if (remoteUrl.present) {
       map['remote_url'] = Variable<String>(remoteUrl.value);
     }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (takenAt.present) {
+      map['taken_at'] = Variable<DateTime>(takenAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1482,6 +1640,9 @@ class PhotosCompanion extends UpdateCompanion<PhotoRow> {
           ..write('visitId: $visitId, ')
           ..write('localPath: $localPath, ')
           ..write('remoteUrl: $remoteUrl, ')
+          ..write('version: $version, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4124,6 +4285,9 @@ typedef $$PhotosTableCreateCompanionBuilder = PhotosCompanion Function({
   required String visitId,
   Value<String?> localPath,
   Value<String?> remoteUrl,
+  Value<int> version,
+  Value<DateTime?> takenAt,
+  Value<DateTime?> deletedAt,
   Value<int> rowid,
 });
 typedef $$PhotosTableUpdateCompanionBuilder = PhotosCompanion Function({
@@ -4131,6 +4295,9 @@ typedef $$PhotosTableUpdateCompanionBuilder = PhotosCompanion Function({
   Value<String> visitId,
   Value<String?> localPath,
   Value<String?> remoteUrl,
+  Value<int> version,
+  Value<DateTime?> takenAt,
+  Value<DateTime?> deletedAt,
   Value<int> rowid,
 });
 
@@ -4177,6 +4344,21 @@ class $$PhotosTableFilterComposer
 
   ColumnFilters<String> get remoteUrl => $composableBuilder(
     column: $table.remoteUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4228,6 +4410,21 @@ class $$PhotosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$VisitsTableOrderingComposer get visitId {
     final $$VisitsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4269,6 +4466,15 @@ class $$PhotosTableAnnotationComposer
 
   GeneratedColumn<String> get remoteUrl =>
       $composableBuilder(column: $table.remoteUrl, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get takenAt =>
+      $composableBuilder(column: $table.takenAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   $$VisitsTableAnnotationComposer get visitId {
     final $$VisitsTableAnnotationComposer composer = $composerBuilder(
@@ -4326,12 +4532,18 @@ class $$PhotosTableTableManager
                 Value<String> visitId = const Value.absent(),
                 Value<String?> localPath = const Value.absent(),
                 Value<String?> remoteUrl = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> takenAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PhotosCompanion(
                 id: id,
                 visitId: visitId,
                 localPath: localPath,
                 remoteUrl: remoteUrl,
+                version: version,
+                takenAt: takenAt,
+                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4340,12 +4552,18 @@ class $$PhotosTableTableManager
                 required String visitId,
                 Value<String?> localPath = const Value.absent(),
                 Value<String?> remoteUrl = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<DateTime?> takenAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PhotosCompanion.insert(
                 id: id,
                 visitId: visitId,
                 localPath: localPath,
                 remoteUrl: remoteUrl,
+                version: version,
+                takenAt: takenAt,
+                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

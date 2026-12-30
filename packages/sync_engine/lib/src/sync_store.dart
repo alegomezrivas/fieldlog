@@ -14,6 +14,14 @@ abstract interface class SyncStore {
   /// Returns null if the operation no longer exists.
   Future<PendingOperation?> markSending(PendingOperation operation);
 
+  /// The file that must reach the server before [operation], or null if it
+  /// has none or it is already uploaded.
+  Future<List<int>?> attachmentOf(PendingOperation operation);
+
+  /// Stores the address of the uploaded file in the record and in the
+  /// operation, and returns the operation as it is now stored.
+  Future<PendingOperation> markUploaded(PendingOperation operation, String url);
+
   /// Removes the operation, stores [version] in the record and uses it as the
   /// base of the next operations of the same record. An accepted `delete`
   /// removes the record.

@@ -20,7 +20,7 @@ final class _MaxRandom implements Random {
 }
 
 /// Lets a test decide when each push finishes.
-final class _GatedApi implements SyncApi {
+final class _GatedApi with _NoFiles implements SyncApi {
   final pushes = <PendingOperation>[];
   final gate = Completer<void>();
 
@@ -288,6 +288,63 @@ void main() {
     });
   });
 
+  group('files', () {
+    const photo = RecordKey('photo', 'ph1');
+
+    void queuePhoto() {
+      store
+        ..queue(plot, ChangeKind.create)
+        ..queue(
+          visit,
+          ChangeKind.create,
+          payload: {'plotId': 'p1'},
+          parent: plot,
+        )
+        ..queue(
+          photo,
+          ChangeKind.create,
+          payload: {'visitId': 'v1'},
+          parent: visit,
+        )
+        ..attachments[photo] = [1, 2, 3];
+    }
+
+    test('a photo reaches the server after its file', () async {
+      queuePhoto();
+
+      final report = await engine.sync();
+
+      expect(report.accepted, 3);
+      final stored = server.recordOf(photo)!.payload!;
+      expect(stored['remoteUrl'], isNotNull);
+      expect(await server.download(stored['remoteUrl']! as String), [1, 2, 3]);
+      expect(store.attachments, isEmpty);
+    });
+
+    test('an upload that fails waits for its retry', () async {
+      store
+        ..queue(photo, ChangeKind.create, payload: {'visitId': 'v1'})
+        ..attachments[photo] = [1];
+      server.offline = true;
+
+      final report = await engine.sync();
+
+      expect(report.outcome, SyncOutcome.unavailable);
+      expect(store.attachments, contains(photo));
+      expect(store.outbox.single.nextAttemptAt, isNotNull);
+    });
+
+    test('a photo without its file is rejected', () async {
+      queuePhoto();
+      store.attachments.clear();
+
+      final report = await engine.sync();
+
+      expect(report.rejected, 1);
+      expect(store.errors.values.single, contains('file'));
+    });
+  });
+
   group('receiving', () {
     test('reads every page and keeps the last cursor', () async {
       final paged = FakeSyncServer(pageSize: 2);
@@ -384,7 +441,7 @@ void main() {
   });
 }
 
-final class _FailingPullApi implements SyncApi {
+final class _FailingPullApi with _NoFiles implements SyncApi {
   @override
   Future<PushResult> push(PendingOperation operation) async =>
       const Accepted(1);
@@ -392,4 +449,14 @@ final class _FailingPullApi implements SyncApi {
   @override
   Future<ChangesPage> pull({String? cursor}) async =>
       throw const SyncUnavailable('No connection');
+}
+
+/// For test servers that never receive files.
+mixin _NoFiles implements SyncApi {
+  @override
+  Future<String> upload(RecordKey record, List<int> bytes) =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<int>> download(String url) => throw UnimplementedError();
 }

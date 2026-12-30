@@ -7,6 +7,9 @@ final class InMemorySyncStore implements SyncStore {
   final Map<RecordKey, Map<String, Object?>> records = {};
   final Map<String, RemoteRecord> conflicts = {};
   final Map<String, String> errors = {};
+
+  /// Files waiting to be uploaded, by record. Uploading removes them.
+  final Map<RecordKey, List<int>> attachments = {};
   String? cursor;
   int _seq = 0;
 
@@ -68,6 +71,25 @@ final class InMemorySyncStore implements SyncStore {
 
   @override
   Future<List<PendingOperation>> operations() async => List.of(outbox);
+
+  @override
+  Future<List<int>?> attachmentOf(PendingOperation operation) async =>
+      attachments[operation.record];
+
+  @override
+  Future<PendingOperation> markUploaded(
+    PendingOperation operation,
+    String url,
+  ) async {
+    attachments.remove(operation.record);
+    final uploaded = operation.withPayload({
+      ...operation.payload,
+      'remoteUrl': url,
+    });
+    final index = outbox.indexWhere((o) => o.opId == operation.opId);
+    if (index >= 0) outbox[index] = uploaded;
+    return uploaded;
+  }
 
   @override
   Future<PendingOperation?> markSending(PendingOperation operation) async {

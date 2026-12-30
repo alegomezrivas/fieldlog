@@ -6,7 +6,11 @@ import 'package:fieldlog/l10n/l10n.dart';
 import 'package:fieldlog/l10n/labels.dart';
 import 'package:fieldlog/location/location_service.dart';
 import 'package:fieldlog/map/field_map.dart';
+import 'package:fieldlog/photos/photo_files.dart';
+import 'package:fieldlog/photos/photo_source.dart';
 import 'package:fieldlog/visit_form/cubit/visit_form_cubit.dart';
+import 'package:fieldlog/visit_photos/cubit/visit_photos_cubit.dart';
+import 'package:fieldlog/visit_photos/view/visit_photos_section.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,18 +28,30 @@ class VisitFormPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) {
-        final cubit = VisitFormCubit(
-          repository: context.read<VisitRepository>(),
-          location: context.read<LocationService>(),
-          plot: plot,
-          initial: visit,
-        );
-        // A new visit starts where the user is.
-        if (visit == null) unawaited(cubit.locate());
-        return cubit;
-      },
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) {
+            final cubit = VisitFormCubit(
+              repository: context.read<VisitRepository>(),
+              location: context.read<LocationService>(),
+              plot: plot,
+              initial: visit,
+            );
+            // A new visit starts where the user is.
+            if (visit == null) unawaited(cubit.locate());
+            return cubit;
+          },
+        ),
+        BlocProvider(
+          create: (context) => VisitPhotosCubit(
+            repository: context.read<PhotoRepository>(),
+            files: context.read<PhotoFiles>(),
+            source: context.read<PhotoSource>(),
+            visitId: visit?.id,
+          ),
+        ),
+      ],
       child: const VisitFormView(),
     );
   }
@@ -50,14 +66,19 @@ class VisitFormView extends StatelessWidget {
     final cubit = context.read<VisitFormCubit>();
     return BlocListener<VisitFormCubit, VisitFormState>(
       listenWhen: (previous, current) => previous.status != current.status,
-      listener: (context, state) {
+      listener: (context, state) async {
         final message = switch (state.status) {
           VisitFormStatus.failure => l10n.saveError,
           VisitFormStatus.deleteBlocked => l10n.deleteVisitConflict,
           _ => null,
         };
-        if (state.status == VisitFormStatus.saved ||
-            state.status == VisitFormStatus.deleted) {
+        final savedVisitId = state.savedVisitId;
+        if (state.status == VisitFormStatus.saved && savedVisitId != null) {
+          final navigator = Navigator.of(context);
+          // Photos taken before the first save now get their visit.
+          await context.read<VisitPhotosCubit>().attachTo(savedVisitId);
+          navigator.pop();
+        } else if (state.status == VisitFormStatus.deleted) {
           Navigator.of(context).pop();
         } else if (message != null) {
           ScaffoldMessenger.of(context)
@@ -200,6 +221,8 @@ class _Fields extends StatelessWidget {
           textCapitalization: TextCapitalization.sentences,
           onChanged: cubit.notesChanged,
         ),
+        const SizedBox(height: 16),
+        const VisitPhotosSection(),
       ],
     );
   }
