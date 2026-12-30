@@ -71,7 +71,7 @@ class PlotFormView extends StatelessWidget {
                             center: plot == null
                                 ? faroCenter
                                 : centerOf(plot.boundary),
-                            zoom: plot == null ? 13 : 16,
+                            zoom: plot == null ? 14.5 : 16,
                             draft: boundary,
                             onTap: context.read<PlotFormCubit>().pointAdded,
                           ),
